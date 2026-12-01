@@ -1,5 +1,1 @@
-import { FormularioAcceso } from '@/funcionalidades/autenticacion/presentacion/formulario-acceso';
-
-export default function Registro() {
-  return <FormularioAcceso modo="registro" />;
-}
+export { PantallaRegistro as default } from '@/funcionalidades/autenticacion/presentacion/pantalla-registro';

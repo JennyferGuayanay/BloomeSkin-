@@ -1,51 +1,43 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { router } from 'expo-router';
 import { View } from 'react-native';
 
+import { clavesConsulta } from '@/compartido/presentacion/claves-consulta';
 import { Accion, Enlace, PantallaProvisional, Texto } from '@/compartido/presentacion/controles';
+import { formatearPrecio } from '@/compartido/presentacion/formatear-precio';
 import { useDependencias, useSesion } from '@/composicion/proveedores';
 
-export function CatalogoProvisional({ gestion }: { gestion?: boolean }) {
-  const { catalogo, chat } = useDependencias();
+export function CatalogoProvisional() {
+  const { gestionVendedor } = useDependencias();
   const { sesion, cerrarSesion } = useSesion();
   const consultas = useQueryClient();
-  const claveCatalogo = ['catalogo'];
-  const productos = useQuery({ queryKey: claveCatalogo, queryFn: catalogo.listar });
+  const vendedorId = sesion?.rol === 'vendedor' ? sesion.id : '';
+  const clave = clavesConsulta.gestion(vendedorId);
+  const productos = useQuery({ queryKey: clave, queryFn: () => gestionVendedor.listar(vendedorId), enabled: !!vendedorId });
   const guardar = useMutation({
-    mutationFn: catalogo.guardar,
-    onSuccess: () => consultas.invalidateQueries({ queryKey: claveCatalogo }),
-  });
-  const abrirChat = useMutation({
-    mutationFn: chat.abrirConversacion,
-    onSuccess: ({ id }) => {
-      void consultas.invalidateQueries({ queryKey: ['conversaciones'] });
-      router.push({ pathname: '/chat/[conversacionId]', params: { conversacionId: id } });
-    },
+    mutationFn: ({ id, activo }: { id: string; activo: boolean }) =>
+      gestionVendedor.cambiarPublicacion(vendedorId, id, activo),
+    onSuccess: (_, { id }) => Promise.all([
+      consultas.invalidateQueries({ queryKey: clave }),
+      consultas.invalidateQueries({ queryKey: clavesConsulta.catalogo }),
+      consultas.invalidateQueries({ queryKey: clavesConsulta.ficha(id) }),
+      consultas.invalidateQueries({ queryKey: clavesConsulta.carritos }),
+    ]),
   });
 
   return (
-    <PantallaProvisional titulo={gestion ? 'Gestión de productos' : 'Catálogo'}>
+    <PantallaProvisional titulo="Gestión de productos">
       {sesion && <Texto>{sesion.correo}</Texto>}
       <Enlace ruta="/chat" etiqueta="Conversaciones" />
-      {!gestion && <>
-        <Enlace ruta="/cliente/cuestionario" etiqueta="Cuestionario de piel" />
-        <Enlace ruta="/cliente/compras" etiqueta="Pedidos simulados" />
-      </>}
       <Accion etiqueta="Cerrar sesión" ejecutar={cerrarSesion} />
       {productos.isPending && <Texto>Cargando catálogo…</Texto>}
       {productos.isError && <Accion etiqueta="Reintentar catálogo" ejecutar={() => void productos.refetch()} />}
-      {(guardar.isError || abrirChat.isError) && <Texto>No se pudo completar la acción.</Texto>}
-      {productos.data?.filter((producto) => gestion ? producto.vendedorId === sesion?.id : producto.activo).map((producto) => (
+      {guardar.isError && <Texto>No se pudo cambiar la publicación.</Texto>}
+      {productos.data?.map((producto) => (
         <View key={producto.id} className="gap-2 rounded-lg border border-salvia p-3">
           <Texto>{producto.nombre} · {producto.marca}</Texto>
-          <Texto>USD {(producto.precioCentavos / 100).toFixed(2)}</Texto>
-          {gestion ? (
-            <Accion etiqueta={producto.activo ? 'Desactivar' : 'Activar'} deshabilitada={guardar.isPending}
-              ejecutar={() => guardar.mutate({ ...producto, activo: !producto.activo })} />
-          ) : sesion && (
-            <Accion etiqueta="Consultar producto" deshabilitada={abrirChat.isPending}
-              ejecutar={() => abrirChat.mutate({ clienteId: sesion.id, vendedorId: producto.vendedorId, productoId: producto.id })} />
-          )}
+          <Texto>{formatearPrecio(producto.precioCentavos)}</Texto>
+          <Accion etiqueta={producto.activo ? 'Desactivar' : 'Activar'} deshabilitada={guardar.isPending}
+            ejecutar={() => guardar.mutate({ id: producto.id, activo: !producto.activo })} />
         </View>
       ))}
     </PantallaProvisional>

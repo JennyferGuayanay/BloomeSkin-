@@ -1,6 +1,6 @@
 import { Link, type Href } from 'expo-router';
 import type { PropsWithChildren } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, type TextProps, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export function PantallaProvisional({ titulo, children }: PropsWithChildren<{ titulo: string }>) {
@@ -19,8 +19,8 @@ export function PantallaProvisional({ titulo, children }: PropsWithChildren<{ ti
   );
 }
 
-export function Texto({ children }: PropsWithChildren) {
-  return <Text className="font-texto text-base text-verde-profundo">{children}</Text>;
+export function Texto({ children, ...propiedades }: TextProps) {
+  return <Text className="font-texto text-base text-verde-profundo" {...propiedades}>{children}</Text>;
 }
 
 export function Accion({ etiqueta, ejecutar, deshabilitada = false }: {
@@ -32,6 +32,7 @@ export function Accion({ etiqueta, ejecutar, deshabilitada = false }: {
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled: deshabilitada }}
+      aria-disabled={deshabilitada}
       className="min-h-12 justify-center rounded-lg bg-salvia px-4 py-3 active:opacity-70 disabled:opacity-50"
       disabled={deshabilitada}
       onPress={ejecutar}>

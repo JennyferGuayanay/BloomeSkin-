@@ -1,5 +1,1 @@
-import { CatalogoProvisional } from '@/funcionalidades/catalogo/presentacion/catalogo-provisional';
-
-export default function Vendedor() {
-  return <CatalogoProvisional gestion />;
-}
+export { CatalogoProvisional as default } from '@/funcionalidades/catalogo/presentacion/catalogo-provisional';

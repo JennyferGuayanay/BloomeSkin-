@@ -3,6 +3,7 @@ import { createContext, type PropsWithChildren, useContext, useState } from 'rea
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { consumirPasoIntroduccion } from '@/compartido/presentacion/paso-introduccion';
 import type { Sesion } from '@/funcionalidades/autenticacion/aplicacion/repositorio-autenticacion';
 import { crearDependencias, type Dependencias } from './crear-dependencias';
 
@@ -15,11 +16,16 @@ type EstadoSesion = {
 const ContextoSesion = createContext<EstadoSesion | null>(null);
 
 function ProveedorSesion({ children }: PropsWithChildren) {
-  const [sesion, guardarSesion] = useState<Sesion | null>(null);
+  const [sesion, cambiarSesion] = useState<Sesion | null>(null);
   const consultas = useQueryClient();
 
+  function guardarSesion(nuevaSesion: Sesion) {
+    consumirPasoIntroduccion();
+    cambiarSesion(nuevaSesion);
+  }
+
   function cerrarSesion() {
-    guardarSesion(null);
+    cambiarSesion(null);
     consultas.clear();
   }
 

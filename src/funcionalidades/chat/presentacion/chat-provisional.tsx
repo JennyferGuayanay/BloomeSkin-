@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { TextInput } from 'react-native';
 
 import { Accion, Enlace, PantallaProvisional, Texto } from '@/compartido/presentacion/controles';
+import { clavesConsulta } from '@/compartido/presentacion/claves-consulta';
 import { useDependencias, useSesion } from '@/composicion/proveedores';
 
 export function ConversacionesProvisionales() {
@@ -11,7 +12,7 @@ export function ConversacionesProvisionales() {
   const { sesion } = useSesion();
   const participanteId = sesion?.id ?? '';
   const conversaciones = useQuery({
-    queryKey: ['conversaciones', participanteId],
+    queryKey: clavesConsulta.conversaciones(participanteId),
     queryFn: () => chat.listarConversaciones(participanteId),
     enabled: !!participanteId,
   });
@@ -37,7 +38,7 @@ export function ChatProvisional() {
   const [texto, cambiarTexto] = useState('');
   const participanteId = sesion?.id ?? '';
   const mensajes = useQuery({
-    queryKey: ['mensajes', conversacionId, participanteId],
+    queryKey: clavesConsulta.mensajes(conversacionId, participanteId),
     queryFn: () => chat.listarMensajes(conversacionId, participanteId),
     enabled: !!participanteId,
   });
@@ -55,7 +56,7 @@ export function ChatProvisional() {
   useEffect(() => {
     if (!acceso) return;
     return chat.observarMensajes(conversacionId, participanteId, () => {
-      void consultas.invalidateQueries({ queryKey: ['mensajes', conversacionId, participanteId] });
+      void consultas.invalidateQueries({ queryKey: clavesConsulta.mensajes(conversacionId, participanteId) });
     });
   }, [acceso, chat, consultas, conversacionId, participanteId]);
 

@@ -36,6 +36,8 @@ export function crearCatalogoSimulado(): ConsultaCatalogo & GestionCatalogo {
       return Array.from(productos.values(), copiarProducto);
     },
     async guardar(producto) {
+      const existente = productos.get(producto.id);
+      if (existente && existente.vendedorId !== producto.vendedorId) throw new Error('El identificador ya está en uso.');
       productos.set(producto.id, copiarProducto(producto));
     },
   };

@@ -7,8 +7,18 @@
   --color-petalo: #F4DCE5;
   --color-verde-profundo: #354D40;
   --color-melocoton: #F5D5BE;
+  --color-crema-profunda: #F6EDE1;
+  --color-salvia-clara: #E3EDE1;
+  --color-petalo-intenso: #E7B6C8;
+  --color-melocoton-intenso: #EDB894;
+  --color-verde-noche: #22342B;
+  --color-texto-suave: #5C7065;
+  --color-borde: #E6DCCD;
+  --color-error: #A8433F;
   --font-titulo: 'PlayfairDisplay_600SemiBold';
+  --font-titulo-italica: 'PlayfairDisplay_500Medium_Italic';
   --font-texto: 'DMSans_400Regular';
+  --font-medio: 'DMSans_500Medium';
   --font-enfasis: 'DMSans_600SemiBold';
 }
 
