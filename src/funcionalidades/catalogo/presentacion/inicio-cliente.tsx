@@ -9,6 +9,7 @@ import { colores } from '@/compartido/diseno/colores';
 import { tipografias } from '@/compartido/diseno/tipografias';
 import { anchoMaximo, espacios, movimiento, objetivoTactil, radios } from '@/compartido/diseno/tokens';
 import { AuraFloral } from '@/compartido/presentacion/aura-floral';
+import { Avatar } from '@/compartido/presentacion/avatar';
 import { Boton, BotonIcono } from '@/compartido/presentacion/boton';
 import { clavesConsulta } from '@/compartido/presentacion/claves-consulta';
 import { Destello, Flotante, Sticker } from '@/compartido/presentacion/decoracion';
@@ -18,7 +19,8 @@ import { useEntrada, useEscalaPresion } from '@/compartido/presentacion/movimien
 import { altoNavegacion } from '@/compartido/presentacion/navegacion-inferior';
 import { Encabezado, EstadoError, EstadoVacio, Esqueleto } from '@/compartido/presentacion/superficies';
 import { Texto } from '@/compartido/presentacion/texto';
-import { useDependencias, useSesion } from '@/composicion/proveedores';
+import { useDependencias } from '@/composicion/proveedores';
+import { usePerfil } from '@/funcionalidades/perfil/presentacion/usar-perfil';
 import { useCarrito } from '@/funcionalidades/compras/presentacion/carrito';
 import type { Producto } from '../dominio/producto';
 import { categorias, ordenCategorias } from './apariencia-producto';
@@ -26,11 +28,6 @@ import { IlustracionProducto } from './ilustracion-producto';
 import { TarjetaProducto } from './tarjeta-producto';
 
 type Filtro = Producto['categoria'] | 'todo';
-
-function nombreVisible(correo: string) {
-  const local = correo.split('@')[0]?.split(/[._-]/)[0] ?? '';
-  return local ? local.charAt(0).toUpperCase() + local.slice(1) : 'Bloomer';
-}
 
 function ChipCategoria({ etiqueta, icono, activo, alPresionar }: {
   etiqueta: string;
@@ -101,7 +98,7 @@ function AccesoRapido({ titulo, detalle, icono, fondo, alPresionar }: {
 
 export function InicioCliente() {
   const { catalogo } = useDependencias();
-  const { sesion, cerrarSesion } = useSesion();
+  const { nombre } = usePerfil();
   const { totalArticulos } = useCarrito();
   const { top, bottom } = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -135,15 +132,15 @@ export function InicioCliente() {
       <View style={estilos.contenido}>
         {/* Saludo */}
         <Animated.View entering={entrada(0)} style={estilos.saludo}>
-          <View style={estilos.avatar}>
-            <Texto variante="titulo3">{nombreVisible(sesion?.correo ?? '').charAt(0)}</Texto>
-          </View>
+          <Pressable accessibilityRole="link" accessibilityLabel="Abrir tu perfil" onPress={() => router.navigate('/cliente/perfil')}>
+            <Avatar nombre={nombre} tamano={objetivoTactil} />
+          </Pressable>
           <View style={estilos.flex}>
-            <Texto variante="titulo2" numberOfLines={1}>Hola, {nombreVisible(sesion?.correo ?? '')}</Texto>
+            <Texto variante="titulo2" numberOfLines={1}>Hola, {nombre.split(' ')[0]}</Texto>
             <Texto variante="secundario" color={colores.textoSuave} estilo={estilos.eslogan}>Florece a tu propio ritmo</Texto>
           </View>
-          <BotonIcono icono="bolsa" etiqueta="Carrito" insignia={totalArticulos} alPresionar={() => router.push('/cliente/compras')} />
-          <BotonIcono icono="salir" etiqueta="Cerrar sesión" fondo="transparent" alPresionar={cerrarSesion} />
+          <BotonIcono icono="corazon" etiqueta="Favoritos" fondo="transparent" alPresionar={() => router.push('/cliente/favoritos')} />
+          <BotonIcono icono="bolsa" etiqueta="Carrito" insignia={totalArticulos} alPresionar={() => router.push('/cliente/carrito')} />
         </Animated.View>
 
         {/* Búsqueda */}

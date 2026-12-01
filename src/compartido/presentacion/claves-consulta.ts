@@ -7,5 +7,9 @@ export const clavesConsulta = {
   pedidos: (clienteId: string) => ['pedidos', clienteId] as const,
   favoritos: (clienteId: string) => ['favoritos', clienteId] as const,
   conversaciones: (participanteId: string) => ['conversaciones', participanteId] as const,
+  // Bajo el prefijo de conversaciones: invalidar conversaciones(participanteId) refresca también resúmenes.
+  resumenes: (participanteId: string) => ['conversaciones', participanteId, 'resumen'] as const,
+  conversacion: (conversacionId: string, participanteId: string) => ['conversaciones', participanteId, 'detalle', conversacionId] as const,
+  perfil: (usuarioId: string) => ['perfil', usuarioId] as const,
   mensajes: (conversacionId: string, participanteId: string) => ['mensajes', conversacionId, participanteId] as const,
 };

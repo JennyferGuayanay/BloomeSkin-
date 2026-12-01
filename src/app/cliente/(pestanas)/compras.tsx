@@ -1,1 +1,1 @@
-export { ComprasProvisionales as default } from '@/funcionalidades/compras/presentacion/compras-provisionales';
+export { PantallaPedidos as default } from '@/funcionalidades/compras/presentacion/pantalla-pedidos';

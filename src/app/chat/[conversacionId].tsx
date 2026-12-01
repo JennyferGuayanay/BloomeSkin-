@@ -1,1 +1,1 @@
-export { ChatProvisional as default } from '@/funcionalidades/chat/presentacion/chat-provisional';
+export { PantallaConversacion as default } from '@/funcionalidades/chat/presentacion/pantalla-conversacion';

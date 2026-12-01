@@ -4,6 +4,8 @@
 
 `RepositorioConversaciones`, `RepositorioMensajes` y `ObservadorMensajes` aíslan los consumidores del proveedor. Una conversación vincula producto, cliente y vendedor. El mensaje tiene un ID estable, autor, fecha y contenido de texto o referencia de imagen. La suite inicial comprueba reutilización de conversaciones, permisos, historial, referencias de imagen, entrega de eventos y cancelación. Actualmente se ejecuta contra datos en memoria.
 
+Contratos añadidos en la fase 2 de interfaz, también en `chat/aplicacion/repositorio-chat.ts`: `CanalPresencia` (presencia al observar y escritura temporal, para Realtime Presence y Broadcast), `RepositorioLecturas` (lectura persistente por participante que solo avanza) y `AlmacenAdjuntos` (subida de imágenes y resolución de referencias, para Storage). `SelectorImagenes` abre la galería del sistema y `MonitorConexion` expone el estado real de la red. El caso de uso `crearResumenConversaciones` compone conversaciones, mensajes, lecturas, catálogo completo y nombres de perfil. `SimulacionChat` solo existe con adaptadores simulados y no forma parte del contrato de producción.
+
 ## Primera integración con Supabase
 
 1. Persistir conversaciones, mensajes y confirmaciones de lectura en Database. Aplicar RLS por participante y mantener el rol de vendedor bajo control de servidor.

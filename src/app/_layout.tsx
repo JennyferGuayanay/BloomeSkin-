@@ -44,7 +44,7 @@ function Navegacion() {
         <Stack.Screen name="cliente" options={{ headerShown: false }} />
       </Stack.Protected>
       <Stack.Protected guard={sesion?.rol === 'vendedor'}>
-        <Stack.Screen name="vendedor" options={{ title: 'Vendedor' }} />
+        <Stack.Screen name="vendedor" options={{ headerShown: false }} />
       </Stack.Protected>
       <Stack.Protected guard={!!sesion}>
         <Stack.Screen name="chat" options={{ headerShown: false }} />

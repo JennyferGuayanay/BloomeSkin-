@@ -39,9 +39,41 @@ Ubicados en `src/compartido/presentacion`.
 | `AnimacionFlor` | `animacion-flor.tsx` | Lottie local `assets/animaciones/flor.json`. Versión estática en web. |
 | `NavegacionInferior` | `navegacion-inferior.tsx` | Barra flotante verde profundo para `Tabs` de Expo Router. |
 | `PantallaFormulario`, `BarraSuperior` | `pantalla.tsx` | Áreas seguras, teclado y botón de volver. |
+| `PantallaSeccion`, `FranjaEstado` | `pantalla.tsx` | Sección con barra, contenido desplazable, pie fijo opcional y evitación del teclado. Franja crema bajo la barra de estado para pantallas sin cabecera fija. |
+| `ChipOpcion`, `Interruptor`, `SelectorCantidad` | `controles-formulario.tsx` | Filtros y opciones (simple o múltiple), interruptor con pastilla animada y selector de unidades con objetivos de 48 dp. |
+| `DialogoConfirmacion` | `dialogo.tsx` | Modal para acciones con consecuencias: publicar, ocultar, cerrar sesión. |
+| `Avatar` | `avatar.tsx` | Inicial sobre color estable por persona, con punto de conexión opcional. Sustituye la foto de perfil. |
+| `CelebracionPetalos` | `celebracion-petalos.tsx` | Segundo efecto Skia: pétalos que caen una vez al confirmar un pedido. Se omite en web y con movimiento reducido. |
+| `formatearHora`, `formatearMomento`, `formatearDia` | `formatear-fecha.ts` | Hora, «Ayer» o fecha corta para el chat. |
 | `hapticos` | `hapticos.ts` | Selección, impacto ligero, éxito y error. |
 
-Los controles de `controles.tsx` siguen en uso en las pantallas provisionales de cuestionario, pedidos, chat y vendedor.
+`controles.tsx` se retiró junto con las pantallas provisionales.
+
+## Composiciones por pantalla
+
+Cada pantalla usa una composición distinta para evitar repeticiones:
+
+| Pantalla | Composición |
+| --- | --- |
+| Favoritos | Titular editorial en dos líneas con cursiva rosa y filas horizontales con miniatura, acciones de quitar y añadir. |
+| Carrito | Líneas con miniatura y selector de cantidad, tarjeta pétalo con subtotal y nota de simulación, pie fijo con total y confirmación. |
+| Pedido confirmado | Pantalla centrada de celebración: flor Lottie, sticker, pétalos Skia y resumen en tarjeta blanca. |
+| Pedidos | Tarjetas con miniaturas superpuestas, chip «Simulado» y total en serif. Detalle con importe protagonista y líneas tipo recibo. |
+| Cuestionario | Portada con aura Skia y sticker; preguntas con letra, progreso en `scaleX` y transición lateral; resultado en bloque verde profundo con recomendaciones en rejilla. |
+| Perfil | Cabecera con arco, avatar grande y chip de rol; tarjeta de tipo de piel o descripción; lista de accesos. |
+| Panel del vendedor | Portada verde con aura y cifra en serif, métricas en tres colores, barras animadas por categoría y consultas recientes. |
+| Productos del vendedor | Resumen de inventario, búsqueda, dos filas de filtros y filas con interruptor de publicación y confirmación. |
+| Formulario de producto | Vista previa en vivo del envase con nombre, marca y precio, secciones de venta y ficha, interruptor de publicación. |
+| Bandeja | Titular con número de nuevas, filas con fotografía del producto y avatar superpuesto, vista previa del último mensaje, hora e insignia de no leídos. |
+| Conversación | Cabecera con avatar y estado, tarjeta del producto fija, historial invertido con separadores de día, preguntas rápidas en pastillas pétalo y redactor con imagen, emoji y enviar. |
+
+## Chat
+
+- Burbujas enviadas en verde profundo a la derecha y recibidas en blanco a la izquierda, con cola recortada. Un emoji suelto se muestra grande y sin burbuja.
+- Estados de entrega con icono: reloj (pendiente), check (enviado), doble check o círculo en melocotón o rosa profundo según el fondo (leído) y alerta roja (error) con «Reintentar» y «Descartar».
+- Presencia como punto en el avatar y texto «En línea», «Escribiendo…» o «Desconectado». Indicador de escritura con tres puntos animados.
+- Aviso rojo de conexión cuando la red real del dispositivo no tiene Internet.
+- Insignia «Simulado» en la cabecera que abre el panel del prototipo. En producción la insignia y el panel desaparecen cuando la composición no expone `simulacion`.
 
 ## Movimiento
 
@@ -60,9 +92,16 @@ Curva de salida `cubic-bezier(0.23, 1, 0.32, 1)` y curva en pantalla `(0.77, 0, 
 | Aura floral | Skia con valores derivados de Reanimated | Estática |
 | Flor | Lottie | Fotograma fijo |
 | Transiciones entre pantallas | Stack nativo de Expo Router | `fade` |
+| Preguntas del cuestionario | `SlideInRight`/`SlideOutLeft` según la dirección | Fundido |
+| Barras del panel del vendedor | Animación CSS de `scaleX` escalonada al montar | Estáticas |
+| Burbujas nuevas del chat | `FadeInDown` solo para mensajes creados tras abrir la conversación | Fundido |
+| Indicador de escritura | Animación CSS de tres puntos escalonados | Estático |
+| Diálogos, hojas de imagen y panel de simulación | `ZoomIn` y `SlideInDown` | Fundido |
+| Celebración del pedido | Pétalos Skia con un único recorrido lineal de 2,6 s | No se muestra |
+| Quitar favoritos o líneas del carrito | `FadeOutLeft` | Sistema |
 
-Hápticos: selección al cambiar de página, categoría o pestaña; impacto ligero al marcar favoritos y al abrir una consulta; éxito al iniciar sesión, registrarse, recuperar y añadir al carrito; error al fallar una validación o una solicitud. Las pestañas no se deslizan: solo transiciona el fondo de la activa.
+Hápticos: selección al cambiar de página, categoría, pestaña, opción del cuestionario o cantidad; impacto ligero al marcar favoritos, cambiar un interruptor, abrir una consulta y enviar un mensaje; éxito al iniciar sesión, registrarse, recuperar, añadir al carrito, confirmar un pedido, guardar perfil o producto y terminar el test; error al fallar una validación, un envío o una solicitud. Recibir mensajes no vibra. Las pestañas no se deslizan: solo transiciona el fondo de la activa.
 
 ## Imágenes de producto
 
-No hay fotografías autorizadas en el repositorio. `IlustracionProducto` dibuja un envase por categoría (tubo, gotero, tarro o dosificador) con la paleta de marca. Cuando existan fotos se registran en `fotografias` de `src/funcionalidades/catalogo/presentacion/apariencia-producto.ts` y las tarjetas las usan con Expo Image sin otros cambios. La lista de recursos pendientes está en [PROGRESO](PROGRESO.md).
+No hay fotografías autorizadas en el repositorio. `IlustracionProducto` dibuja un envase por categoría (tubo, gotero, tarro o dosificador) con la paleta de marca. Cuando existan fotos se registran en `fotografias` de `src/funcionalidades/catalogo/presentacion/apariencia-producto.ts` y las tarjetas las usan con Expo Image sin otros cambios. La misma ilustración se usa en favoritos, carrito, pedidos, bandeja, tarjeta del chat y formulario del vendedor, donde actúa como vista previa en vivo. La lista de recursos pendientes está en [PROGRESO](PROGRESO.md).

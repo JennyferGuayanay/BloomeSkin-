@@ -239,7 +239,7 @@ export function DetalleProducto() {
           derecha={(
             <View style={estilos.fila}>
               <BotonFavorito productoId={producto.id} nombre={producto.nombre} tamano={48} />
-              <BotonIcono icono="bolsa" etiqueta="Carrito" insignia={carrito.totalArticulos} alPresionar={() => router.push('/cliente/compras')} />
+              <BotonIcono icono="bolsa" etiqueta="Carrito" insignia={carrito.totalArticulos} alPresionar={() => router.push('/cliente/carrito')} />
             </View>
           )}
         />

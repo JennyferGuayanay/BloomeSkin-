@@ -34,7 +34,7 @@
 
 **Pendientes conocidos.**
 - La precarga de Material Symbols y el historial de la introducción se corrigieron en el bloque técnico descrito abajo.
-- El vendedor sigue en la pantalla provisional de gestión.
+- Resuelto en el bloque 2: el vendedor ya tiene panel, productos, formulario y perfil.
 
 ## Correcciones de auditoría del 30 de noviembre de 2026
 
@@ -74,6 +74,48 @@ Quedan tres entradas altas de una misma cadena, `expo-router → query-string �
 | Chrome sobre la exportación final | Tres pasos con desplazamiento visible, Anterior, Atrás desde acceso, fuente de iconos, estados ARIA, retirada y cantidades del carrito, pedido por $38 e historial tras volver a iniciar sesión |
 | Auditoría de producción de npm | 3 entradas altas, 0 moderadas y 0 críticas |
 
+## Fase 2, bloque 2 de interfaz completado el 30 de noviembre de 2026 (Claude Code)
+
+**Cliente.** Favoritos con quitar, añadir al carrito y acceso al detalle. Carrito con miniaturas, selector de cantidad, subtotales, total, líneas no disponibles y nota de pago simulado. Confirmación con pétalos Skia, flor Lottie y háptico de éxito. Historial y detalle de pedidos con «Volver a comprar». Cuestionario de cinco preguntas con transición lateral, progreso, resultado orientativo, aviso no médico, guardado en el perfil y recomendaciones de `evaluarPiel`. Perfil con tipo de piel, accesos, edición validada y cierre de sesión confirmado. El inicio enlaza favoritos, carrito y perfil.
+
+**Vendedor.** `/vendedor` es ahora un grupo con pestañas Panel, Productos, Bandeja (acción) y Perfil. El panel calcula publicados, ocultos, precio medio y rango, inventario por categoría, cobertura por tipo de piel, mensajes sin leer y consultas recientes. Productos ofrece búsqueda, filtros por estado y categoría, interruptor de publicación con confirmación y acceso al formulario. El formulario crea y edita producto y ficha con validación Zod y vista previa en vivo.
+
+**Chat.** Bandeja compartida por ambos roles con fotografía del producto, nombre de la contraparte desde su perfil, último mensaje, hora, no leídos, búsqueda, tirar para recargar y actualización en vivo. Conversación con tarjeta del producto, burbujas enviadas y recibidas, separadores de día, texto, emojis, selector de imágenes con vista previa y visor, presencia, escritura, estados pendiente, enviado, leído y error, reintento idempotente, aviso de conexión, preguntas rápidas del cliente, estados vacío y de carga, teclado y desplazamiento con lista invertida.
+
+**Real y simulado.**
+
+| Función | Estado |
+| --- | --- |
+| Estado de la red | Real con `expo-network` |
+| Selección de imagen | Real con `expo-image-picker` (Photo Picker de Android) |
+| Mensajes, conversaciones, lecturas y perfiles | Simulados en memoria |
+| Envío | Simulado con 650 ms de latencia; falla sin conexión real o con el fallo forzado |
+| Subida de imagen | Simulada: la referencia es la URI local y solo existe en esta ejecución |
+| Presencia y escritura de la otra persona | Reales dentro del mismo proceso; el panel «Simulado» las fuerza para revisarlas en un solo dispositivo |
+
+**Contratos, casos de uso y composición (para revisión de Codex).**
+- Chat: `CanalPresencia`, `RepositorioLecturas`, `AlmacenAdjuntos` e `ImagenLocal` en `repositorio-chat.ts`; `SelectorImagenes`; `SimulacionChat`; caso de uso `crearResumenConversaciones` y `contarNoLeidos`. Adaptadores `tiempo-real-simulado.ts`, `red-simulada.ts` (decorador de envío y adjuntos) y `selector-imagenes-expo.ts`.
+- Compartido: contrato `MonitorConexion` en `src/compartido/aplicacion` y adaptador `conexion-expo.ts` en `src/compartido/infraestructura`.
+- Perfil: nueva funcionalidad con `Perfil`, `perfilVacio`, `nombreProvisional`, `RepositorioPerfiles`, caso de uso `crearPerfiles` (solo la propia cuenta, validación de nombre, teléfono y descripción) y perfiles simulados de las cuentas demo.
+- `crearDependencias` expone `perfiles`, `conexion` y, en `chat`, `resumenes`, `presencia`, `lecturas`, `adjuntos`, `selectorImagenes` y `simulacion`. `enviarMensaje` pasa por el decorador de red. Los contratos y casos de uso de Codex no cambiaron.
+- `claves-consulta.ts` añade `resumenes`, `conversacion` y `perfil`. Las dos primeras cuelgan del prefijo `conversaciones` para que las invalidaciones existentes las refresquen.
+- Rutas nuevas: `/cliente/favoritos`, `/cliente/carrito`, `/cliente/pedido-confirmado`, `/cliente/pedido/[pedidoId]`, `/cliente/editar-perfil`, pestaña `/cliente/perfil`, `/vendedor/productos`, `/vendedor/perfil`, `/vendedor/producto/[productoId]` (`nuevo` crea) y `/vendedor/editar-perfil`. Se retiraron las pantallas provisionales y `controles.tsx`.
+
+**Dependencias.** `expo-image-picker ~57.0.22` y `expo-network ~57.0.3`, instaladas con `npx expo install`. Son módulos oficiales de SDK 57 incluidos en Expo Go y no hay otra dependencia que acceda a la galería ni al estado de red. `app.json` añade el plugin del selector con texto de permiso en español y sin cámara ni micrófono. No se tocaron versiones existentes ni los parches de seguridad.
+
+**Decisiones técnicas.**
+- El estado vacío del chat se dibuja fuera de la `FlatList` invertida: Android lo volteaba en ambos ejes.
+- Una burbuja se anima si se creó después de abrir la conversación; evita un `setState` en efecto marcado por el React Compiler.
+- `PantallaSeccion` incluye `KeyboardAvoidingView`: sin él, los campos inferiores del formulario de producto quedaban bajo el teclado.
+- Las barras del panel usan una animación CSS al montar; una transición CSS no se dispara en el primer render.
+
+**Recursos gráficos pendientes.** Además de los doce productos y el icono de app ya listados:
+1. Fotografías o avatares de perfil cuando exista almacenamiento real; hoy se usa la inicial.
+2. Ilustraciones Lottie de marca para estados vacíos de favoritos, carrito, pedidos y bandeja; hoy se reutiliza la flor.
+3. Imagen de tienda o logotipo por vendedor para la bandeja del cliente.
+
+**Pendientes para contratos.** Stock por producto, fechas de pedido, ventas por vendedor, eliminación de productos, persistencia de favoritos, carrito, perfiles, lecturas y mensajes, subida real de imágenes y cola offline con reintento automático.
+
 ## Instrucciones para Claude Code
 
 1. Lee `AGENTS.md`, [DISEÑO](DISENO.md) y [REQUISITOS](REQUISITOS.md). Arranca con `npx expo start`. Expo genera las declaraciones para rutas tipadas y Uniwind.
@@ -109,3 +151,19 @@ Quedan tres entradas altas de una misma cadena, `expo-router → query-string �
 La sensación de las animaciones y la sincronía de los hápticos deben juzgarse en una compilación de lanzamiento sobre un Android de gama media; Expo Go en emulador no sirve para medir rendimiento.
 
 La auditoría inicial reportó tres entradas moderadas y tres altas. El estado actualizado figura en Parches transitivos. La verificación de rendimiento en dispositivos físicos queda para la fase de interfaz.
+
+### Verificación del bloque 2 de interfaz
+
+| Comando o prueba | Resultado |
+| --- | --- |
+| `npx tsc --noEmit` | Correcto |
+| `npx expo lint` | Correcto, sin avisos |
+| `npm test -- --runInBand` | 11 suites y 35 pruebas correctas (11 nuevas: tiempo real, red simulada, resúmenes y perfiles) |
+| `npx expo install --check` | Dependencias al día |
+| `npx expo-doctor` | 21 de 21 comprobaciones correctas |
+| `npx expo export --platform web` | Exportación estática correcta con todas las rutas nuevas; sin revisión visual en navegador |
+| `npm audit --omit=dev` | 3 entradas altas, la misma cadena de `expo-router` ya documentada |
+| Emulador Android Pixel 4a con Expo Go 57.0.9, rol cliente | Favoritos, quitar y añadir, carrito con cantidades, confirmación con pétalos, detalle e historial, cuestionario completo con resultado y guardado, perfil, edición con validación y cierre de sesión |
+| Mismo emulador, rol vendedor | Panel, bandeja con no leídos, respuesta, productos, ocultar con confirmación, filtros, creación de producto con validación y edición con ficha cargada, perfil |
+| Chat en el emulador | Pregunta rápida, pendiente, enviado, leído, presencia y escritura simuladas, fallo forzado y reintento, modo avión real con aviso y error, reintento tras reconectar, selector de imágenes, vista previa y envío, bandeja de emojis y teclado |
+| iOS | No verificado. No hay simulador iOS en este equipo Windows |

@@ -33,6 +33,22 @@ const simbolos = {
   mas: { ios: 'plus', android: 'add', web: 'add' },
   persona: { ios: 'person', android: 'person', web: 'person' },
   tienda: { ios: 'storefront', android: 'storefront', web: 'storefront' },
+  basura: { ios: 'trash', android: 'delete', web: 'delete' },
+  menos: { ios: 'minus', android: 'remove', web: 'remove' },
+  imagen: { ios: 'photo.badge.plus', android: 'add_photo_alternate', web: 'add_photo_alternate' },
+  enviar: { ios: 'arrow.up', android: 'arrow_upward', web: 'arrow_upward' },
+  emoji: { ios: 'face.smiling', android: 'mood', web: 'mood' },
+  sinConexion: { ios: 'wifi.slash', android: 'wifi_off', web: 'wifi_off' },
+  reloj: { ios: 'clock', android: 'schedule', web: 'schedule' },
+  leido: { ios: 'checkmark.circle.fill', android: 'done_all', web: 'done_all' },
+  reintentar: { ios: 'arrow.clockwise', android: 'refresh', web: 'refresh' },
+  editar: { ios: 'pencil', android: 'edit', web: 'edit' },
+  filtro: { ios: 'line.3.horizontal.decrease', android: 'tune', web: 'tune' },
+  grafico: { ios: 'chart.bar', android: 'bar_chart', web: 'bar_chart' },
+  etiqueta: { ios: 'tag', android: 'sell', web: 'sell' },
+  info: { ios: 'info.circle', android: 'info', web: 'info' },
+  inventario: { ios: 'archivebox', android: 'inventory_2', web: 'inventory_2' },
+  recibo: { ios: 'list.bullet.rectangle', android: 'receipt_long', web: 'receipt_long' },
 } as const satisfies Record<string, NombreSimbolo>;
 
 export type NombreIcono = keyof typeof simbolos;

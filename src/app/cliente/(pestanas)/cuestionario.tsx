@@ -1,1 +1,1 @@
-export { CuestionarioProvisional as default } from '@/funcionalidades/cuestionario/presentacion/cuestionario-provisional';
+export { PantallaCuestionario as default } from '@/funcionalidades/cuestionario/presentacion/pantalla-cuestionario';
