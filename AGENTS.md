@@ -1,41 +1,39 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# Bloomé Skin
 
-## Expo has changed — do not trust your training data
+Aplicación académica móvil de skincare asiático e internacional. Priorizar patrones móviles, rendimiento y compatibilidad entre Android e iOS. Expo SDK 57, npm y TypeScript estricto.
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
+## Expo y verificación
 
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
-
-## Commands
-
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+1. Consultar la versión instalada de `expo` en `package.json` antes de tocar Expo, EAS o React Native.
+2. Consultar la [referencia de SDK 57](https://docs.expo.dev/versions/v57.0.0/) y seguir el [índice de Expo](https://docs.expo.dev/llms.txt) hasta la API específica. Verificar APIs y compatibilidad en la documentación versionada.
+3. Instalar con `npx expo install <paquete>`. En proyectos con `bun.lock`, usar `bunx` en lugar de `npx`. Mantener el SDK acordado y resolver incompatibilidades desde las versiones soportadas.
 
 ```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
+npx expo start
+npx tsc --noEmit
+npx expo lint
+npx expo install --check
+npx expo-doctor
+npm test -- --runInBand
 ```
 
-Run lint and typecheck before declaring any task done.
+Ejecutar lint y TypeScript antes de cerrar cada tarea. Ejecutar Jest al tocar contratos, adaptadores o casos de uso. El arranque genera los tipos de rutas en `.expo/types`. Usar `npx expo install --fix` únicamente para corregir versiones compatibles con el SDK acordado.
 
-## Navigation & Routing
+## Código y navegación
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+- Usar nombres de carpetas, archivos, funciones, variables y comentarios en español. Conservar convenciones de las librerías, como `_layout.tsx`, `index.tsx`, `className` y el prefijo `use` de los hooks.
+- Usar Expo Router para toda la navegación. Ubicar solo rutas y layouts en `src/app`. Importar `Link`, `router` y `useLocalSearchParams` desde `expo-router`. [Guía de Expo Router](https://docs.expo.dev/router/introduction/)
+- Organizar por funcionalidad y crear las capas conforme se usen. Mantener el dominio independiente y los contratos bajo aplicación. Importar SDK de proveedores en infraestructura e instanciar adaptadores en `src/composicion`. Mantener las interfaces sobre datos simulados durante el prototipo.
+- Mantener el chat independiente del proveedor. Las pantallas y casos de uso consumen los contratos de chat. Ejecutar las mismas pruebas de contrato para los adaptadores que se agreguen.
 
-## Building with EAS
+## Desarrollo nativo y EAS
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+- Mantener Continuous Native Generation. Configurar comportamiento nativo en `app.json` y config plugins. Expo genera `ios/` y `android/`.
+- Expo Go carga los módulos nativos incluidos en su versión. Usar Development Build para módulos nativos adicionales y para validar enlaces de recuperación y cambios de configuración nativa. Preferir módulos recomendados por Expo y consultar Skills disponibles antes de añadir dependencias.
+- Para EAS, usar `npx eas-cli@latest <comando>` para compilar, firmar, enviar y publicar actualizaciones. En repositorios Bun, usar `bunx eas-cli <comando>`. [Documentación EAS](https://docs.expo.dev/eas/index.md)
 
-## Rules
+## Coordinación entre agentes
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+- Claude Code implementa pantallas, sistema visual aplicado y animaciones. Codex mantiene arquitectura, datos simulados, backend, migración y pruebas.
+- Coordinar cambios compartidos en rutas, composición, contratos y dependencias. Si una interfaz requiere datos o acciones nuevos, acordar el contrato antes de integrar el proveedor.
+- Consultar el [estado y traspaso](docs/PROGRESO.md), el [alcance](docs/REQUISITOS.md), la [arquitectura](docs/ARQUITECTURA.md), el [diseño](docs/DISENO.md) y el [plan de migración](docs/MIGRACION.md). Registrar avances, decisiones y verificaciones en PROGRESO.md.
