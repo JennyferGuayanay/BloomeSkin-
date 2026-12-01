@@ -70,7 +70,7 @@ function Opcion({ opcion, elegida, alElegir, letra }: { opcion: OpcionPregunta; 
 }
 
 export function PantallaCuestionario() {
-  const { evaluarPiel, perfiles } = useDependencias();
+  const { evaluarPiel, perfiles, resultadosPiel } = useDependencias();
   const { sesion } = useSesion();
   const consultas = useQueryClient();
   const { top } = useSafeAreaInsets();
@@ -93,6 +93,10 @@ export function PantallaCuestionario() {
   const guardarEnPerfil = useMutation({
     mutationFn: async (tipoPiel: TipoPiel) => {
       if (!sesion) throw new Error('Inicia sesión para guardar el resultado.');
+      if (resultadosPiel) {
+        await resultadosPiel.guardar(sesion.id, evaluar.data?.tipos ?? [tipoPiel], tipoPiel);
+        return perfiles.obtener(sesion.id);
+      }
       const actual = await perfiles.obtener(sesion.id);
       return perfiles.guardar(sesion.id, { ...actual, nombre: actual.nombre || 'Cliente', tipoPiel });
     },

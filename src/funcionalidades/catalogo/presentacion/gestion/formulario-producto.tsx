@@ -1,5 +1,5 @@
 import { revalidateLogic, useForm } from '@tanstack/react-form';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -48,7 +48,7 @@ const esquema = z.object({
 type Inicial = Readonly<{ producto: Producto | null; ficha: FichaProducto | null }>;
 
 function Formulario({ inicial, vendedorId }: { inicial: Inicial; vendedorId: string }) {
-  const { gestionVendedor } = useDependencias();
+  const { gestionVendedor, multimedia, chat } = useDependencias();
   const { invalidar } = useGestion();
   const { producto, ficha } = inicial;
   const [categoria, cambiarCategoria] = useState<Producto['categoria']>(producto?.categoria ?? 'tratamiento');
@@ -57,7 +57,15 @@ function Formulario({ inicial, vendedorId }: { inicial: Inicial; vendedorId: str
   const [errorPieles, cambiarErrorPieles] = useState('');
   const [error, cambiarError] = useState('');
   // Identificador estable para el borrador; la gestión comprueba la propiedad al guardar.
-  const [id] = useState(() => producto?.id ?? `producto-${Date.now().toString(36)}`);
+  const [id] = useState(() => producto?.id ?? `producto-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`);
+  const foto = useMutation({
+    async mutationFn() {
+      const imagen = await chat.selectorImagenes.elegirImagen();
+      if (imagen && multimedia) await multimedia.guardarFotoProducto(vendedorId, id, imagen);
+    },
+    onSuccess: () => invalidar(id),
+    onError: (causa) => cambiarError(causa instanceof Error ? causa.message : 'No se pudo guardar la foto.'),
+  });
 
   const formulario = useForm({
     defaultValues: {
@@ -122,6 +130,7 @@ function Formulario({ inicial, vendedorId }: { inicial: Inicial; vendedorId: str
           )}
         </formulario.Subscribe>
       )}>
+      {multimedia && producto && <Boton etiqueta="Cambiar foto" compacto variante="contorno" cargando={foto.isPending} alPresionar={() => foto.mutate()} />}
       {/* Vista previa en vivo del envase ilustrado con los datos del borrador. */}
       <formulario.Subscribe selector={(estado) => [estado.values.nombre, estado.values.marca, estado.values.precio] as const}>
         {([nombre, marca, precio]) => (
@@ -135,7 +144,7 @@ function Formulario({ inicial, vendedorId }: { inicial: Inicial; vendedorId: str
               <Texto variante="etiqueta" color={colores.textoSuave} numberOfLines={1}>{marca || 'Marca'}</Texto>
               <Texto variante="titulo3" numberOfLines={2}>{nombre || 'Nombre del producto'}</Texto>
               <Texto variante="cuerpoEnfasis">{formatearPrecio(aCentavos(precio) ?? 0)}</Texto>
-              <Texto variante="pequeno" color={colores.textoSuave}>Vista previa · la foto llegará con el almacenamiento real</Texto>
+              <Texto variante="pequeno" color={colores.textoSuave}>Vista previa</Texto>
             </View>
           </View>
         )}

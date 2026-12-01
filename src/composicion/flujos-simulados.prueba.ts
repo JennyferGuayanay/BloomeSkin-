@@ -1,7 +1,7 @@
 import { crearCompras } from '@/funcionalidades/compras/aplicacion/compras';
 import { crearCarritoSimulado } from '@/funcionalidades/compras/infraestructura/carrito-simulado';
 
-import { crearDependencias } from './crear-dependencias';
+import { crearDependenciasSimuladas } from './crear-dependencias';
 
 const cliente = 'cliente-demo';
 const vendedor = 'vendedor-demo';
@@ -10,7 +10,7 @@ const otroProducto = 'producto-2';
 
 describe('Publicación y flujos de cliente', () => {
   it('retira productos de catálogo y ficha y bloquea añadir o iniciar una consulta al desactivar', async () => {
-    const app = crearDependencias();
+    const app = crearDependenciasSimuladas();
     const conversacion = await app.chat.iniciarConsulta(cliente, producto);
     await app.compras.agregar(cliente, producto);
     await app.gestionVendedor.cambiarPublicacion(vendedor, producto, false);
@@ -30,7 +30,7 @@ describe('Publicación y flujos de cliente', () => {
   });
 
   it('calcula importes y guarda el pedido con los productos y cantidades del carrito', async () => {
-    const app = crearDependencias();
+    const app = crearDependenciasSimuladas();
     await app.compras.agregar(cliente, otroProducto);
     await Promise.all([app.compras.agregar(cliente, producto), app.compras.agregar(cliente, producto)]);
     const resumen = await app.compras.cambiarCantidad(cliente, otroProducto, 3);
@@ -51,7 +51,7 @@ describe('Publicación y flujos de cliente', () => {
   });
 
   it('rechaza cantidades inválidas, evita pedidos duplicados y aísla los carritos', async () => {
-    const app = crearDependencias();
+    const app = crearDependenciasSimuladas();
     await app.compras.agregar(cliente, producto);
     await expect(app.compras.cambiarCantidad(cliente, producto, 1.5)).rejects.toThrow('entera válida');
     await expect(app.compras.cotizar('cliente-distinto')).resolves.toMatchObject({ lineas: [] });
@@ -61,7 +61,7 @@ describe('Publicación y flujos de cliente', () => {
   });
 
   it('conserva el carrito cuando falla la escritura del pedido', async () => {
-    const app = crearDependencias();
+    const app = crearDependenciasSimuladas();
     const compras = crearCompras(crearCarritoSimulado(), {
       listar: async () => [],
       crear: async () => { throw new Error('No se pudo guardar.'); },
@@ -72,7 +72,7 @@ describe('Publicación y flujos de cliente', () => {
   });
 
   it('aísla favoritos por cliente y excluye productos desactivados de la vista', async () => {
-    const app = crearDependencias();
+    const app = crearDependenciasSimuladas();
     await expect(app.favoritos.marcar(cliente, producto, true)).resolves.toEqual([producto]);
     await expect(app.favoritos.listar('cliente-distinto')).resolves.toEqual([]);
     await expect(app.favoritos.listarProductos(cliente)).resolves.toMatchObject([{ id: producto }]);
@@ -82,7 +82,7 @@ describe('Publicación y flujos de cliente', () => {
   });
 
   it('protege los productos de otro vendedor y admite crear y editar el propio', async () => {
-    const app = crearDependencias();
+    const app = crearDependenciasSimuladas();
     const [actual] = await app.gestionVendedor.listar(vendedor);
     await expect(app.gestionVendedor.cambiarPublicacion('otro', actual.id, false)).rejects.toThrow();
     await expect(app.gestionVendedor.guardarProducto('otro', actual)).rejects.toThrow();
@@ -100,7 +100,7 @@ describe('Publicación y flujos de cliente', () => {
   });
 
   it('devuelve los tipos empatados y recomienda solo productos publicados', async () => {
-    const app = crearDependencias();
+    const app = crearDependenciasSimuladas();
     await app.gestionVendedor.cambiarPublicacion(vendedor, producto, false);
     const resultado = await app.evaluarPiel([
       { preguntaId: 'a', tipo: 'normal' },

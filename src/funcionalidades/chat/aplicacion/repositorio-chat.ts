@@ -38,10 +38,10 @@ export interface RepositorioLecturas {
   observarLecturas(conversacionId: string, participanteId: string, recibir: (lecturas: LecturasConversacion) => void): () => void;
 }
 
-export type ImagenLocal = Readonly<{ uri: string; ancho: number; alto: number }>;
+export type ImagenLocal = Readonly<{ uri: string; ancho: number; alto: number; mime?: string }>;
 
 export interface AlmacenAdjuntos {
   // Devuelve la referencia que se guarda en el mensaje. Supabase Storage devolverá la ruta del objeto.
-  subirImagen(conversacionId: string, imagen: ImagenLocal): Promise<string>;
-  resolverImagen(referencia: string): string;
+  subirImagen(conversacionId: string, imagen: ImagenLocal, mensaje?: Pick<Mensaje, 'id' | 'autorId' | 'conversacionId'>): Promise<string>;
+  resolverImagen(referencia: string): string | Promise<string>;
 }

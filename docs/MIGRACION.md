@@ -21,3 +21,13 @@ Contratos añadidos en la fase 2 de interfaz, también en `chat/aplicacion/repos
 4. Sincronizar el tramo final con una ventana de corte acordada. Cambiar la fábrica en composición y validar el historial y las suscripciones. Conservar el origen y definir cómo reconciliar mensajes nuevos si se requiere reversión.
 
 Las pantallas y los casos de uso seguirán consumiendo los contratos de aplicación durante el cambio de proveedor.
+
+## Implementación local de Supabase
+
+El adaptador inicial implementa conversaciones por producto, historial paginado, mensajes de texto y referencias de imagen, lecturas persistentes y suscripciones a cambios de PostgreSQL. Al suscribirse o resuscribirse, vuelve a consultar el historial y elimina duplicados por ID. La bandeja invalida su proyección al llegar conversaciones, mensajes o lecturas. Se remueven canales al desmontar y cambiar de cuenta.
+
+Presencia y escritura usan concesiones temporales en `actividad_chat`, con propietario verificado y expiración calculada en el servidor. La escritura vence en cinco segundos y la presencia en 35 segundos sin latido. Esto permite obtener ambos indicadores mediante Realtime con RLS y evita confiar en el ID declarado en un payload efímero. Las lecturas persistentes avanzan hasta un mensaje ajeno real de la conversación.
+
+La cola local conserva el ID y la referencia del adjunto entre intentos. El envío se reanuda cuando vuelve Internet, al iniciar sesión o por reintento manual. El servicio elimina la copia local al confirmar o descartar el pendiente. Se usa el mismo ID para detectar respuestas perdidas de un envío previo. Los archivos subidos y luego abandonados antes del envío pueden requerir mantenimiento de Storage.
+
+Para un adaptador futuro se conserva `ChatContrato` y la suite `probarContratoChat` en `escenarios-contrato-chat.ts`. El escenario inyecta tres clientes, dueños de una conversación de prueba, dos productos, un generador de IDs y un preparador de adjuntos. Las cuentas y conversaciones se preparan en un entorno aislado por escenario. La suite se ejecutó contra el repositorio simulado. En PostgreSQL local se validaron las tablas y políticas de Supabase. La misma suite sigue pendiente contra un Supabase remoto real y, más adelante, contra Appwrite.

@@ -21,7 +21,7 @@ const cuentasDemo = [
 ] as const;
 
 export function PantallaAcceso() {
-  const { autenticacion } = useDependencias();
+  const { autenticacion, autenticacionPersistente } = useDependencias();
   const { guardarSesion } = useSesion();
   const [error, cambiarError] = useState('');
   const campoClave = useRef<TextInput>(null);
@@ -115,7 +115,7 @@ export function PantallaAcceso() {
         )}
       </formulario.Subscribe>
 
-      <View style={estilos.demo}>
+      {!autenticacionPersistente && <View style={estilos.demo}>
         <View style={estilos.demoTitulo}>
           <Icono nombre="destellos" tamano={18} />
           <Texto variante="cuerpoEnfasis">Cuentas de demostración</Texto>
@@ -139,7 +139,7 @@ export function PantallaAcceso() {
             />
           ))}
         </View>
-      </View>
+      </View>}
     </MarcoAutenticacion>
   );
 }

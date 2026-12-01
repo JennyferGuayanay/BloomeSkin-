@@ -1,5 +1,5 @@
 import { revalidateLogic, useForm } from '@tanstack/react-form';
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -29,10 +29,18 @@ const esquema = z.object({
 });
 
 function Formulario({ perfil, esCliente }: { perfil: Perfil; esCliente: boolean }) {
-  const { perfiles } = useDependencias();
+  const { perfiles, multimedia, chat } = useDependencias();
   const consultas = useQueryClient();
   const [tipoPiel, cambiarTipoPiel] = useState<TipoPiel | null>(perfil.tipoPiel);
   const [error, cambiarError] = useState('');
+  const foto = useMutation({
+    async mutationFn() {
+      const imagen = await chat.selectorImagenes.elegirImagen();
+      if (imagen && multimedia) await multimedia.guardarAvatar(perfil.usuarioId, imagen);
+    },
+    onSuccess: () => consultas.invalidateQueries({ queryKey: clavesConsulta.perfil(perfil.usuarioId) }),
+    onError: (causa) => cambiarError(causa instanceof Error ? causa.message : 'No se pudo guardar la foto.'),
+  });
   const formulario = useForm({
     defaultValues: { nombre: perfil.nombre, telefono: perfil.telefono, biografia: perfil.biografia },
     validationLogic: revalidateLogic(),
@@ -65,10 +73,10 @@ function Formulario({ perfil, esCliente }: { perfil: Perfil; esCliente: boolean 
       <formulario.Subscribe selector={(estado) => estado.values.nombre}>
         {(nombre) => (
           <View style={estilos.cabecera}>
-            <Avatar nombre={nombre || '·'} tamano={64} />
-            <Texto variante="secundario" color={colores.textoSuave} estilo={estilos.flex}>
-              La foto de perfil llegará con el almacenamiento real. Por ahora usamos tu inicial.
-            </Texto>
+            <Avatar nombre={nombre || '·'} tamano={64} foto={perfil.avatarUri} />
+            {multimedia
+              ? <Boton etiqueta="Cambiar foto" compacto variante="contorno" cargando={foto.isPending} alPresionar={() => foto.mutate()} />
+              : <Texto variante="secundario" color={colores.textoSuave} estilo={estilos.flex}>Usamos tu inicial en la demostración.</Texto>}
           </View>
         )}
       </formulario.Subscribe>

@@ -6,6 +6,7 @@ import { clavesConsulta } from '@/compartido/presentacion/claves-consulta';
 import { hapticos } from '@/compartido/presentacion/hapticos';
 import { useDependencias, useSesion } from '@/composicion/proveedores';
 import type { EstadoParticipante, ImagenLocal, LecturasConversacion } from '../aplicacion/repositorio-chat';
+import type { PendienteChat } from '../aplicacion/cola-chat';
 import type { ContenidoMensaje, Mensaje } from '../dominio/conversacion';
 
 export type EstadoEntrega = 'pendiente' | 'enviado' | 'leido' | 'error';
@@ -34,13 +35,15 @@ function insertar(lista: readonly Mensaje[] | undefined, mensaje: Mensaje) {
 // Lógica de una conversación: historial, envío con cola local y reintento idempotente,
 // presencia, escritura y lecturas. La pantalla solo presenta este estado.
 export function useConversacion(conversacionId: string) {
-  const { chat } = useDependencias();
+  const { chat, conexion } = useDependencias();
   const { sesion } = useSesion();
   const consultas = useQueryClient();
   const enFoco = useIsFocused();
   const participanteId = sesion?.id ?? '';
   const claveMensajes = clavesConsulta.mensajes(conversacionId, participanteId);
   const [locales, cambiarLocales] = useState<ReadonlyMap<string, Local>>(new Map());
+  const [pendientes, cambiarPendientes] = useState<readonly PendienteChat[]>([]);
+  const [errorCola, cambiarErrorCola] = useState('');
   const [lecturas, cambiarLecturas] = useState<LecturasConversacion>({});
   const [presentes, cambiarPresentes] = useState<readonly EstadoParticipante[]>([]);
   const escritura = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -57,6 +60,22 @@ export function useConversacion(conversacionId: string) {
   });
   const acceso = mensajes.isSuccess;
   const contraparteId = resumen.data?.contraparte.id ?? '';
+
+  useEffect(() => {
+    if (!participanteId || !enFoco || !chat.cola || acceso) return;
+    return conexion.observar((conectado) => {
+      if (!conectado) return;
+      void consultas.invalidateQueries({ queryKey: clavesConsulta.mensajes(conversacionId, participanteId) });
+      void consultas.invalidateQueries({ queryKey: clavesConsulta.conversacion(conversacionId, participanteId) });
+    });
+  }, [acceso, chat.cola, conexion, consultas, conversacionId, enFoco, participanteId]);
+
+  useEffect(() => {
+    if (!participanteId || !chat.cola) return;
+    return chat.cola.observar(participanteId, conversacionId, cambiarPendientes, () => {
+      cambiarErrorCola('No se pudieron recuperar los mensajes pendientes de este dispositivo.');
+    });
+  }, [chat.cola, conversacionId, participanteId]);
 
   // Mensajes nuevos en vivo: se insertan en la caché sin volver a pedir el historial.
   useEffect(() => {
@@ -97,10 +116,19 @@ export function useConversacion(conversacionId: string) {
     .reduce<string>((maximo, { creadoEn }) => (creadoEn > maximo ? creadoEn : maximo), '');
   useEffect(() => {
     if (!acceso || !enFoco || !ultimoAjeno) return;
-    chat.lecturas.marcarLeida(conversacionId, participanteId, ultimoAjeno)
-      .then(() => consultas.invalidateQueries({ queryKey: clavesConsulta.resumenes(participanteId) }))
-      .catch(() => {});
-  }, [acceso, chat, consultas, conversacionId, enFoco, participanteId, ultimoAjeno]);
+    let confirmada = false;
+    let enviando = false;
+    function marcar() {
+      if (confirmada || enviando) return;
+      enviando = true;
+      void chat.lecturas.marcarLeida(conversacionId, participanteId, ultimoAjeno).then(() => {
+        confirmada = true;
+        return consultas.invalidateQueries({ queryKey: clavesConsulta.resumenes(participanteId) });
+      }).catch(() => {}).finally(() => { enviando = false; });
+    }
+    marcar();
+    return conexion.observar((conectado) => { if (conectado) marcar(); });
+  }, [acceso, chat, conexion, consultas, conversacionId, enFoco, participanteId, ultimoAjeno]);
 
   function anunciarEscritura(hayTexto: boolean) {
     if (!acceso) return;
@@ -122,6 +150,11 @@ export function useConversacion(conversacionId: string) {
   async function entregar(mensaje: Mensaje, imagenLocal?: ImagenLocal) {
     fijarLocal(mensaje.id, { mensaje, estado: 'pendiente', imagenLocal });
     try {
+      if (chat.cola) {
+        await chat.cola.encolar(mensaje, imagenLocal);
+        fijarLocal(mensaje.id, null);
+        return;
+      }
       let definitivo = mensaje;
       if (imagenLocal && mensaje.contenido.tipo === 'imagen' && !mensaje.contenido.referencia) {
         const referencia = await chat.adjuntos.subirImagen(conversacionId, imagenLocal);
@@ -155,20 +188,30 @@ export function useConversacion(conversacionId: string) {
   function reintentar(id: string) {
     const local = locales.get(id);
     if (local) void entregar(local.mensaje, local.imagenLocal);
+    else void chat.cola?.reintentar(participanteId, id).catch(() => cambiarErrorCola('No se pudo reintentar el mensaje.'));
   }
 
   function descartar(id: string) {
     fijarLocal(id, null);
+    void chat.cola?.descartar(participanteId, id).catch(() => cambiarErrorCola('No se pudo descartar el mensaje.'));
   }
 
-  const servidor = (mensajes.data ?? sinMensajes).filter(({ id }) => !locales.has(id));
+  const confirmados = new Set((mensajes.data ?? sinMensajes).map(({ id }) => id));
+  const visibles = new Map(locales);
+  for (const pendiente of pendientes) {
+    const { mensaje, imagenLocal, error } = pendiente;
+    if (mensaje.autorId === participanteId && mensaje.conversacionId === conversacionId && !confirmados.has(mensaje.id)) {
+      visibles.set(mensaje.id, { mensaje, imagenLocal, error, estado: error ? 'error' : 'pendiente' });
+    }
+  }
+  const servidor = (mensajes.data ?? sinMensajes).filter(({ id }) => !visibles.has(id));
   const leidoPorContraparte = lecturas[contraparteId] ?? '';
   const vista: MensajeVista[] = [
     ...servidor.map((mensaje): MensajeVista => {
       const propio = mensaje.autorId === participanteId;
       return { mensaje, propio, estado: propio && leidoPorContraparte >= mensaje.creadoEn ? 'leido' : 'enviado' };
     }),
-    ...Array.from(locales.values(), ({ mensaje, estado, imagenLocal, error }): MensajeVista => ({
+    ...Array.from(visibles.values(), ({ mensaje, estado, imagenLocal, error }): MensajeVista => ({
       mensaje, propio: true, estado, imagenLocal, error,
     })),
   ].sort((a, b) => a.mensaje.creadoEn.localeCompare(b.mensaje.creadoEn));
@@ -186,5 +229,6 @@ export function useConversacion(conversacionId: string) {
     reintentar,
     descartar,
     anunciarEscritura,
+    errorCola,
   };
 }

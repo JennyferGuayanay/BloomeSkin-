@@ -12,7 +12,7 @@ export function crearSelectorImagenesExpo(): SelectorImagenes {
         quality: 0.8,
       });
       const imagen = resultado.canceled ? null : resultado.assets[0];
-      return imagen ? { uri: imagen.uri, ancho: imagen.width, alto: imagen.height } : null;
+      return imagen ? { uri: imagen.uri, ancho: imagen.width, alto: imagen.height, mime: imagen.mimeType } : null;
     },
   };
 }

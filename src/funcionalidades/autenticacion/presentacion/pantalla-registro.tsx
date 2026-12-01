@@ -57,6 +57,7 @@ export function PantallaRegistro() {
   const { autenticacion } = useDependencias();
   const { guardarSesion } = useSesion();
   const [error, cambiarError] = useState('');
+  const [confirmarCorreo, cambiarConfirmarCorreo] = useState(false);
   const campoClave = useRef<TextInput>(null);
   const campoConfirmacion = useRef<TextInput>(null);
 
@@ -66,10 +67,12 @@ export function PantallaRegistro() {
     validators: { onDynamic: esquemaRegistro },
     onSubmit: async ({ value }) => {
       cambiarError('');
+      cambiarConfirmarCorreo(false);
       try {
         const sesion = await autenticacion.registrarCliente({ correo: value.correo.trim().toLowerCase(), clave: value.clave });
         hapticos.exito();
-        guardarSesion(sesion);
+        if (sesion) guardarSesion(sesion);
+        else cambiarConfirmarCorreo(true);
       } catch (causa) {
         hapticos.error();
         cambiarError(mensajeError(causa));
@@ -164,6 +167,7 @@ export function PantallaRegistro() {
       </formulario.Field>
 
       {error !== '' && <Aviso mensaje={error} />}
+      {confirmarCorreo && <Aviso tono="exito" mensaje="Revisa tu correo y confirma la cuenta en este dispositivo." />}
 
       <formulario.Subscribe selector={(estado) => estado.isSubmitting}>
         {(enviando) => (

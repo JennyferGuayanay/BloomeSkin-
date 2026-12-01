@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -8,11 +9,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colores } from '@/compartido/diseno/colores';
 import { espacios, movimiento, radios, sombras } from '@/compartido/diseno/tokens';
 import { Boton, BotonIcono } from '@/compartido/presentacion/boton';
+import { clavesConsulta } from '@/compartido/presentacion/claves-consulta';
 import { Interruptor } from '@/compartido/presentacion/controles-formulario';
 import { formatearHora } from '@/compartido/presentacion/formatear-fecha';
 import { formatearPrecio } from '@/compartido/presentacion/formatear-precio';
 import { Icono, type NombreIcono } from '@/compartido/presentacion/icono';
 import { Texto } from '@/compartido/presentacion/texto';
+import { useSesion } from '@/composicion/proveedores';
 import type { Producto } from '@/funcionalidades/catalogo/dominio/producto';
 import { categorias } from '@/funcionalidades/catalogo/presentacion/apariencia-producto';
 import { IlustracionProducto } from '@/funcionalidades/catalogo/presentacion/ilustracion-producto';
@@ -29,7 +32,7 @@ const estadoEntrega: Record<EstadoEntrega, { icono: NombreIcono; etiqueta: strin
 export function Burbuja({ vista, nueva, resolverImagen, alVerImagen, alReintentar, alDescartar }: {
   vista: MensajeVista;
   nueva: boolean;
-  resolverImagen: (referencia: string) => string;
+  resolverImagen: (referencia: string) => string | Promise<string>;
   alVerImagen: (uri: string) => void;
   alReintentar: () => void;
   alDescartar: () => void;
@@ -39,7 +42,16 @@ export function Burbuja({ vista, nueva, resolverImagen, alVerImagen, alReintenta
   const { contenido } = mensaje;
   const fondo = propio ? colores.verdeProfundo : colores.blanco;
   const tinta = propio ? colores.crema : colores.verdeProfundo;
-  const uri = contenido.tipo === 'imagen' ? (vista.imagenLocal?.uri ?? resolverImagen(contenido.referencia)) : '';
+  const { sesion } = useSesion();
+  const referencia = contenido.tipo === 'imagen' ? contenido.referencia : '';
+  const firma = useQuery({
+    queryKey: clavesConsulta.imagenChat(sesion?.id ?? '', referencia),
+    queryFn: async () => resolverImagen(referencia),
+    enabled: !!sesion && !!referencia && !vista.imagenLocal,
+    staleTime: 4 * 60_000,
+    refetchInterval: 5 * 60_000,
+  });
+  const uri = vista.imagenLocal?.uri ?? firma.data;
   const relacion = vista.imagenLocal && vista.imagenLocal.alto ? vista.imagenLocal.ancho / vista.imagenLocal.alto : 4 / 5;
   const entrada = !nueva ? undefined : reducido
     ? FadeIn.duration(160)
@@ -67,8 +79,10 @@ export function Burbuja({ vista, nueva, resolverImagen, alVerImagen, alReintenta
             {contenido.texto}
           </Texto>
         ) : (
-          <Pressable accessibilityRole="imagebutton" accessibilityLabel="Ver imagen" onPress={() => uri && alVerImagen(uri)}>
-            <Image source={{ uri }} style={[estilos.imagen, { aspectRatio: Math.min(Math.max(relacion, 0.6), 1.6) }]} contentFit="cover" transition={160} />
+          <Pressable accessibilityRole="imagebutton" accessibilityLabel={firma.isError ? 'Reintentar descarga de imagen' : 'Ver imagen'}
+            onPress={() => uri ? alVerImagen(uri) : void firma.refetch()}>
+            <Image source={uri ? { uri } : undefined} cachePolicy="memory" style={[estilos.imagen, { aspectRatio: Math.min(Math.max(relacion, 0.6), 1.6) }]} contentFit="cover" transition={160} />
+            {firma.isError && <Texto variante="pequeno">Imagen no disponible. Toca para reintentar.</Texto>}
             {estado === 'pendiente' && (
               <View style={estilos.subiendo}>
                 <Texto variante="pequeno" color={colores.crema}>Subiendo…</Texto>

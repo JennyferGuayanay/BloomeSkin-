@@ -32,12 +32,14 @@ const tema = {
 };
 
 function Navegacion() {
-  const { sesion } = useSesion();
+  const { sesion, restaurando } = useSesion();
 
   return (
     <Stack screenOptions={{ contentStyle: { backgroundColor: colores.crema } }}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
-      <Stack.Protected guard={!sesion}>
+      <Stack.Screen name="restablecer" options={{ headerShown: false }} />
+      <Stack.Screen name="confirmar-correo" options={{ headerShown: false }} />
+      <Stack.Protected guard={!sesion && !restaurando}>
         <Stack.Screen name="(publico)" options={{ headerShown: false }} />
       </Stack.Protected>
       <Stack.Protected guard={sesion?.rol === 'cliente'}>

@@ -103,7 +103,7 @@ export function BandejaConversaciones() {
   // Mensajes nuevos en cualquier conversación actualizan la bandeja en vivo.
   const ids = (resumenes.data ?? []).map(({ conversacion }) => conversacion.id).join(',');
   useEffect(() => {
-    if (!ids || !participanteId) return;
+    if (chat.observarBandeja || !ids || !participanteId) return;
     const cancelaciones = ids.split(',').map((id) =>
       chat.observarMensajes(id, participanteId, () => void consultas.invalidateQueries({ queryKey: clave })));
     return () => cancelaciones.forEach((cancelar) => cancelar());
@@ -168,12 +168,12 @@ export function BandejaConversaciones() {
             <FilaConversacion resumen={resumen} participanteId={participanteId} />
           </Animated.View>
         ))}
-        <View style={estilos.nota}>
+        {chat.simulacion && <View style={estilos.nota}>
           <Icono nombre="info" tamano={16} color={colores.textoSuave} />
           <Texto variante="pequeno" color={colores.textoSuave} estilo={estilos.flex}>
             Chat simulado en memoria: los mensajes duran mientras la app siga abierta. El estado de la red sí es real.
           </Texto>
-        </View>
+        </View>}
       </ScrollView>
     </View>
   );

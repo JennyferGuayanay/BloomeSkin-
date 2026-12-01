@@ -9,4 +9,5 @@ export type Producto = Readonly<{
   precioCentavos: number;
   tiposPiel: readonly TipoPiel[];
   activo: boolean;
+  fotoUri?: string;
 }>;

@@ -17,7 +17,7 @@ import { esquemaRecuperacion, mensajeError } from './esquemas';
 import { MarcoAutenticacion } from './marco-autenticacion';
 
 export function PantallaRecuperacion() {
-  const { autenticacion } = useDependencias();
+  const { autenticacion, autenticacionPersistente } = useDependencias();
   const enFoco = useIsFocused();
   const [error, cambiarError] = useState('');
   const [enviadoA, cambiarEnviadoA] = useState<string | null>(null);
@@ -55,7 +55,7 @@ export function PantallaRecuperacion() {
           <Texto variante="cuerpo" color={colores.textoSuave} estilo={estilos.centrado}>
             Si {enviadoA} tiene una cuenta, recibirá las instrucciones en unos minutos.
           </Texto>
-          <Aviso tono="info" mensaje="Prototipo: la solicitud es simulada y no se envía ningún correo." />
+          {!autenticacionPersistente && <Aviso tono="info" mensaje="Prototipo: la solicitud es simulada y no se envía ningún correo." />}
           <View style={estilos.acciones}>
             <Boton etiqueta="Volver al acceso" alPresionar={() => (router.canGoBack() ? router.back() : router.replace('/acceso'))} />
             <Boton etiqueta="Usar otro correo" variante="fantasma" compacto alPresionar={() => cambiarEnviadoA(null)} />

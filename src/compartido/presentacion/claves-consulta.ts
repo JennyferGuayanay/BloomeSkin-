@@ -12,4 +12,5 @@ export const clavesConsulta = {
   conversacion: (conversacionId: string, participanteId: string) => ['conversaciones', participanteId, 'detalle', conversacionId] as const,
   perfil: (usuarioId: string) => ['perfil', usuarioId] as const,
   mensajes: (conversacionId: string, participanteId: string) => ['mensajes', conversacionId, participanteId] as const,
+  imagenChat: (participanteId: string, referencia: string) => ['imagen-chat', participanteId, referencia] as const,
 };

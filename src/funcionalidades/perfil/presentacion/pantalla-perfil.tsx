@@ -12,9 +12,9 @@ import { Icono, type NombreIcono } from '@/compartido/presentacion/icono';
 import { useEntrada, useEscalaPresion } from '@/compartido/presentacion/movimiento';
 import { altoNavegacion } from '@/compartido/presentacion/navegacion-inferior';
 import { PantallaSeccion } from '@/compartido/presentacion/pantalla';
-import { Chip, Esqueleto } from '@/compartido/presentacion/superficies';
+import { Aviso, Chip, Esqueleto } from '@/compartido/presentacion/superficies';
 import { Texto } from '@/compartido/presentacion/texto';
-import { useSesion } from '@/composicion/proveedores';
+import { useDependencias, useSesion } from '@/composicion/proveedores';
 import { etiquetasPiel } from '@/funcionalidades/catalogo/presentacion/apariencia-producto';
 import { usePerfil } from './usar-perfil';
 
@@ -57,6 +57,8 @@ function FilaAtajo({ atajo }: { atajo: Atajo }) {
 
 export function PantallaPerfil() {
   const { cerrarSesion } = useSesion();
+  const { autenticacionPersistente } = useDependencias();
+  const [errorSalida, cambiarErrorSalida] = useState(false);
   const { consulta, perfil, nombre, sesion } = usePerfil();
   const entrada = useEntrada();
   const [confirmandoSalida, cambiarConfirmandoSalida] = useState(false);
@@ -67,7 +69,7 @@ export function PantallaPerfil() {
     <PantallaSeccion titulo="Perfil" sinVolver inferior={altoNavegacion}>
       <Animated.View entering={entrada(0)} style={[estilos.cabecera, { backgroundColor: esCliente ? colores.petalo : colores.salviaClara }]}>
         <View style={estilos.arco} />
-        <Avatar nombre={nombre} tamano={76} />
+        <Avatar nombre={nombre} tamano={76} foto={perfil?.avatarUri} />
         {consulta.isPending ? <Esqueleto alto={30} ancho="60%" /> : <Texto variante="titulo1" estilo={estilos.centrado}>{nombre}</Texto>}
         <Texto variante="secundario" color={colores.textoSuave}>{sesion?.correo}</Texto>
         <View style={estilos.centrar}>
@@ -109,21 +111,23 @@ export function PantallaPerfil() {
       </Animated.View>
 
       <Texto variante="pequeno" color={colores.textoSuave} estilo={estilos.centrado}>
-        Prototipo: la cuenta y el perfil viven en memoria durante esta ejecución.
+        {autenticacionPersistente ? 'Tu perfil está vinculado a tu cuenta.' : 'Prototipo: la cuenta y el perfil viven en memoria durante esta ejecución.'}
       </Texto>
 
       <DialogoConfirmacion
         visible={confirmandoSalida}
         titulo="¿Cerrar sesión?"
-        mensaje="Tus datos simulados se conservan mientras la app siga abierta."
+        mensaje={autenticacionPersistente ? 'Puedes volver a entrar con tu correo y contraseña.' : 'Tus datos simulados se conservan mientras la app siga abierta.'}
         confirmar="Salir"
         icono="salir"
         alCerrar={() => cambiarConfirmandoSalida(false)}
         alConfirmar={() => {
           cambiarConfirmandoSalida(false);
-          cerrarSesion();
+          cambiarErrorSalida(false);
+          void cerrarSesion().catch(() => cambiarErrorSalida(true));
         }}
       />
+      {errorSalida && <Aviso mensaje="No se pudo cerrar la sesión. Inténtalo nuevamente." />}
     </PantallaSeccion>
   );
 }

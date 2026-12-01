@@ -30,7 +30,7 @@ function Etiqueta({ producto, paleta, alto, ancho }: { producto: Producto; palet
 // Envase ilustrado por categoría: tubo, gotero, tarro o dosificador.
 // Sustituye la fotografía del producto hasta contar con imágenes autorizadas.
 export function IlustracionProducto({ producto, alto }: { producto: Producto; alto: number }) {
-  const foto = fotografias[producto.id];
+  const foto = producto.fotoUri ?? fotografias[producto.id];
   if (foto) {
     return <Image source={foto} contentFit="contain" style={{ width: alto * 0.9, height: alto }} accessibilityIgnoresInvertColors />;
   }

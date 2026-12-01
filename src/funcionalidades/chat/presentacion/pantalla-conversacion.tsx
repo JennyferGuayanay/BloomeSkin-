@@ -261,6 +261,7 @@ export function PantallaConversacion() {
         )}
 
         {errorSelector !== '' && <Texto variante="pequeno" color={colores.error} estilo={estilos.errorSelector}>{errorSelector}</Texto>}
+        {!!conversacion.errorCola && <Texto variante="pequeno" color={colores.error} estilo={estilos.errorSelector} accessibilityLiveRegion="polite">{conversacion.errorCola}</Texto>}
 
         <View style={[estilos.redactor, { paddingBottom: tecladoVisible ? espacios.sm : bottom + espacios.sm }]}>
           <BotonIcono icono="imagen" etiqueta="Elegir una imagen" fondo={colores.cremaProfunda} alPresionar={() => void elegirImagen()} />

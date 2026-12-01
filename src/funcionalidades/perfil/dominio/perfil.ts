@@ -6,6 +6,7 @@ export type Perfil = Readonly<{
   telefono: string;
   biografia: string;
   tipoPiel: TipoPiel | null;
+  avatarUri?: string;
 }>;
 
 export const limitesPerfil = { nombre: 60, telefono: 20, biografia: 280 } as const;

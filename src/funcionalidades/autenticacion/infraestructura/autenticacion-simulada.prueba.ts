@@ -12,7 +12,7 @@ describe('Autenticación simulada', () => {
     const repositorio = crearAutenticacionSimulada();
     const credenciales = { correo: 'persona@demo.test', clave: 'bloomedemo' };
     const sesion = await repositorio.registrarCliente(credenciales);
-    expect(sesion.rol).toBe('cliente');
+    expect(sesion?.rol).toBe('cliente');
     await expect(repositorio.iniciarSesion(credenciales)).resolves.toEqual(sesion);
     await expect(repositorio.registrarCliente({ ...credenciales, correo: ' PERSONA@DEMO.TEST ' })).rejects.toThrow();
   });
