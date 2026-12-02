@@ -47,7 +47,7 @@ describe('Resumen de conversaciones', () => {
     });
 
     const delVendedor = await resumenes.obtener(primera.id, vendedor);
-    expect(delVendedor).toMatchObject({ contraparte: { id: cliente, nombre: 'Cliente demo' }, noLeidos: 1 });
+    expect(delVendedor).toMatchObject({ contraparte: { id: cliente, nombre: 'Cliente' }, noLeidos: 1 });
   });
 
   it('conserva el producto despublicado y rechaza conversaciones ajenas', async () => {

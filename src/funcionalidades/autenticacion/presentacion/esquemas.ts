@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { limitesPerfil } from '@/funcionalidades/perfil/dominio/perfil';
 
 const correo = z.string().trim().min(1, 'Escribe tu correo.').pipe(z.email('Revisa el formato del correo.'));
 
@@ -8,6 +9,7 @@ export const esquemaAcceso = z.object({
 });
 
 export const esquemaRegistro = z.object({
+  nombre: z.string().trim().min(1, 'Escribe tu nombre.').max(limitesPerfil.nombre),
   correo,
   clave: z.string().min(8, 'Usa al menos ocho caracteres.'),
   confirmacion: z.string().min(1, 'Repite tu contraseña.'),

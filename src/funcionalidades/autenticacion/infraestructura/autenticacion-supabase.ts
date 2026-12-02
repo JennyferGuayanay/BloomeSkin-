@@ -45,10 +45,10 @@ export function crearAutenticacionSupabase(cliente: ClienteSupabase): Autenticac
       recuperacionActiva = false;
       return exigirSesion();
     },
-    async registrarCliente({ correo, clave }) {
+    async registrarCliente({ correo, clave, nombre }) {
       const { data, error } = await cliente.auth.signUp({
         email: correo, password: clave,
-        options: { emailRedirectTo: Enlaces.createURL('confirmar-correo') },
+        options: { emailRedirectTo: Enlaces.createURL('confirmar-correo'), data: { nombre: nombre.trim() } },
       });
       comprobar(error);
       return data.session ? exigirSesion() : null;

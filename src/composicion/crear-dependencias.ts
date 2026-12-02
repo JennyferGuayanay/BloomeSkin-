@@ -22,6 +22,7 @@ import { crearPedidosSimulados } from '@/funcionalidades/compras/infraestructura
 import { crearEvaluacionPiel } from '@/funcionalidades/cuestionario/aplicacion/evaluar-piel';
 import type { RepositorioResultadosPiel } from '@/funcionalidades/cuestionario/aplicacion/resultados-piel';
 import { crearPerfiles } from '@/funcionalidades/perfil/aplicacion/perfiles';
+import { perfilVacio } from '@/funcionalidades/perfil/dominio/perfil';
 import { crearPerfilesSimulados } from '@/funcionalidades/perfil/infraestructura/perfiles-simulados';
 import { crearDependenciasSupabase } from './crear-dependencias-supabase';
 
@@ -35,7 +36,8 @@ export function crearDependenciasSimuladas() {
   const tiempoReal = crearTiempoRealSimulado(chat);
   const perfiles = crearPerfiles(crearPerfilesSimulados());
   return {
-    autenticacion: crearAutenticacionSimulada(),
+    autenticacion: crearAutenticacionSimulada((usuarioId, nombre) =>
+      perfiles.guardar(usuarioId, { ...perfilVacio(usuarioId), nombre })),
     autenticacionPersistente: null as AutenticacionPersistente | null,
     multimedia: null as Multimedia | null,
     catalogo,
@@ -52,6 +54,7 @@ export function crearDependenciasSimuladas() {
       enviarMensaje: crearEnvioConRed(chat, conexion, tiempoReal.simulacion).enviarMensaje,
       observarMensajes: chat.observarMensajes,
       iniciarConsulta: crearConsultaProducto(catalogo, chat),
+      iniciarConversacionGeneral: chat.abrirConversacionGeneral,
       resumenes: crearResumenConversaciones({
         conversaciones: chat,
         mensajes: chat,

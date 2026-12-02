@@ -10,7 +10,7 @@ describe('Autenticación simulada', () => {
 
   it('crea cuentas públicas de cliente y evita duplicados con diferencias de mayúsculas', async () => {
     const repositorio = crearAutenticacionSimulada();
-    const credenciales = { correo: 'persona@demo.test', clave: 'bloomedemo' };
+    const credenciales = { correo: 'persona@demo.test', clave: 'bloomedemo', nombre: 'Ana' };
     const sesion = await repositorio.registrarCliente(credenciales);
     expect(sesion?.rol).toBe('cliente');
     await expect(repositorio.iniciarSesion(credenciales)).resolves.toEqual(sesion);

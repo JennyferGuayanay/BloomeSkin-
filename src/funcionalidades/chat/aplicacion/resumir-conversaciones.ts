@@ -1,6 +1,6 @@
 import type { ConsultaCatalogo } from '@/funcionalidades/catalogo/aplicacion/repositorio-catalogo';
 import type { Producto } from '@/funcionalidades/catalogo/dominio/producto';
-import { nombreProvisional } from '@/funcionalidades/perfil/dominio/perfil';
+import { nombreVisible } from '@/funcionalidades/perfil/dominio/perfil';
 
 import type { Conversacion, Mensaje } from '../dominio/conversacion';
 import type { LecturasConversacion, RepositorioConversaciones, RepositorioLecturas, RepositorioMensajes } from './repositorio-chat';
@@ -34,13 +34,14 @@ export function crearResumenConversaciones({ conversaciones, mensajes, lecturas,
       mensajes.listarMensajes(conversacion.id, participanteId),
       lecturas.listarLecturas(conversacion.id, participanteId),
     ]);
-    const contraparteId = conversacion.clienteId === participanteId ? conversacion.vendedorId : conversacion.clienteId;
+    const rol = conversacion.clienteId === participanteId ? 'vendedor' : 'cliente';
+    const contraparteId = rol === 'vendedor' ? conversacion.vendedorId : conversacion.clienteId;
     const nombre = await nombreDe(contraparteId).catch(() => '');
     const ordenados = [...historial].sort((a, b) => a.creadoEn.localeCompare(b.creadoEn));
     return {
       conversacion,
       producto: productos.find(({ id }) => id === conversacion.productoId) ?? null,
-      contraparte: { id: contraparteId, nombre: nombre || nombreProvisional(contraparteId) },
+      contraparte: { id: contraparteId, nombre: nombreVisible(nombre, rol) },
       ultimoMensaje: ordenados.at(-1) ?? null,
       noLeidos: contarNoLeidos(ordenados, participanteId, leidas[participanteId]),
       lecturas: leidas,

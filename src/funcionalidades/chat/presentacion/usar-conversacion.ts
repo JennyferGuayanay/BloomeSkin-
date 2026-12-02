@@ -52,6 +52,7 @@ export function useConversacion(conversacionId: string) {
     queryKey: clavesConsulta.conversacion(conversacionId, participanteId),
     queryFn: () => chat.resumenes.obtener(conversacionId, participanteId),
     enabled: !!participanteId,
+    refetchOnMount: 'always',
   });
   const mensajes = useQuery({
     queryKey: claveMensajes,

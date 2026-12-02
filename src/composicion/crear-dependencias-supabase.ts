@@ -50,6 +50,7 @@ export function crearDependenciasSupabase(cliente: ClienteSupabase) {
       enviarMensaje: chat.enviarMensaje,
       observarMensajes: chat.observarMensajes,
       iniciarConsulta: crearConsultaProducto(catalogo, chat),
+      iniciarConversacionGeneral: chat.abrirConversacionGeneral,
       resumenes: crearResumenConversaciones({
         conversaciones: chat, mensajes: chat, lecturas, catalogo: repositorioCatalogo,
         async nombreDe(usuarioId) {

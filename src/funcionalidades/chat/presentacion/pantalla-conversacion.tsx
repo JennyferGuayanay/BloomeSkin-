@@ -117,6 +117,7 @@ export function PantallaConversacion() {
   const datos = resumen.data;
   const esCliente = datos ? datos.conversacion.clienteId === conversacion.participanteId : true;
   const nombre = datos?.contraparte.nombre ?? '';
+  const esGeneral = datos?.conversacion.productoId === null;
   const elementos = construirElementos(vista);
   const estadoOtro = conversacion.contraparteEscribiendo ? 'Escribiendo…' : conversacion.contraparteConectada ? 'En línea' : 'Desconectado';
 
@@ -173,7 +174,7 @@ export function PantallaConversacion() {
             </Texto>
           </View>
         </View>
-        {datos && <TarjetaProductoChat producto={datos.producto} esCliente={esCliente} />}
+        {datos && !esGeneral && <TarjetaProductoChat producto={datos.producto} esCliente={esCliente} />}
       </View>
 
       {!conectado && <AvisoConexion />}
@@ -197,7 +198,9 @@ export function PantallaConversacion() {
               {esCliente ? 'Pregunta lo que necesites' : 'Aún no hay mensajes'}
             </Texto>
             <Texto variante="secundario" color={colores.textoSuave} estilo={estilos.centrado}>
-              {esCliente ? 'Elige una pregunta rápida o escribe la tuya.' : 'Cuando el cliente escriba, verás su consulta aquí.'}
+              {esCliente
+                ? (esGeneral ? 'Escribe tu consulta al vendedor.' : 'Elige una pregunta rápida o escribe la tuya.')
+                : 'Cuando el cliente escriba, verás su consulta aquí.'}
             </Texto>
           </View>
         ) : (
@@ -225,7 +228,7 @@ export function PantallaConversacion() {
           />
         )}
 
-        {esCliente && texto === '' && mensajes.isSuccess && (
+        {esCliente && datos && !esGeneral && texto === '' && mensajes.isSuccess && (
           <Animated.View entering={FadeIn.duration(180)} exiting={FadeOut.duration(120)}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={estilos.rapidas}>
               {preguntasRapidas.map((pregunta) => (

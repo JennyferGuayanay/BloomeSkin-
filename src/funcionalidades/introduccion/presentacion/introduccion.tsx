@@ -218,7 +218,7 @@ export function Introduccion() {
         <Texto variante="titulo3" accessibilityRole="text" estilo={estilos.marca}>Bloomé</Texto>
         {!ultima && (
           <Animated.View entering={FadeIn}>
-            <Boton etiqueta="Omitir" variante="fantasma" compacto pista="Salta la introducción e inicia sesión" alPresionar={() => abrirFormulario('/acceso')} />
+            <Boton etiqueta="Login" variante="fantasma" compacto pista="Salta la introducción e inicia sesión" alPresionar={() => abrirFormulario('/acceso')} />
           </Animated.View>
         )}
       </View>
@@ -269,7 +269,7 @@ export function Introduccion() {
         {ultima ? (
           <Animated.View entering={FadeIn.duration(220)} style={estilos.acciones}>
             <Boton etiqueta="Crear mi cuenta" iconoFinal="adelante" alPresionar={() => abrirFormulario('/registro')} />
-            <Boton etiqueta="Ya tengo cuenta" variante="contorno" alPresionar={() => abrirFormulario('/acceso')} />
+            <Boton etiqueta="Login" variante="contorno" alPresionar={() => abrirFormulario('/acceso')} />
             <Boton etiqueta="Anterior" variante="fantasma" compacto alPresionar={() => irA(pagina - 1)} />
           </Animated.View>
         ) : (

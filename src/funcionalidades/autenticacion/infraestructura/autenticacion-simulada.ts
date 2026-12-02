@@ -1,4 +1,4 @@
-import type { Credenciales, RepositorioAutenticacion, Sesion } from '../aplicacion/repositorio-autenticacion';
+import type { RepositorioAutenticacion, Sesion } from '../aplicacion/repositorio-autenticacion';
 
 type Cuenta = Sesion & { clave: string };
 
@@ -6,7 +6,7 @@ function aSesion({ id, correo, rol }: Cuenta): Sesion {
   return { id, correo, rol };
 }
 
-export function crearAutenticacionSimulada(): RepositorioAutenticacion {
+export function crearAutenticacionSimulada(guardarNombre?: (usuarioId: string, nombre: string) => Promise<unknown>): RepositorioAutenticacion {
   const cuentas = new Map<string, Cuenta>([
     ['cliente@demo.test', { id: 'cliente-demo', correo: 'cliente@demo.test', rol: 'cliente', clave: 'bloomedemo' }],
     ['vendedor@demo.test', { id: 'vendedor-demo', correo: 'vendedor@demo.test', rol: 'vendedor', clave: 'bloomedemo' }],
@@ -19,13 +19,19 @@ export function crearAutenticacionSimulada(): RepositorioAutenticacion {
       if (!cuenta || cuenta.clave !== clave) throw new Error('Correo o contraseña incorrectos.');
       return aSesion(cuenta);
     },
-    async registrarCliente({ correo, clave }: Credenciales) {
+    async registrarCliente({ correo, clave, nombre }) {
       const correoNormalizado = correo.trim().toLowerCase();
       if (cuentas.has(correoNormalizado)) throw new Error('Ya existe una cuenta con este correo.');
       const cuenta: Cuenta = {
         id: `cliente-${siguienteId++}`, correo: correoNormalizado, rol: 'cliente', clave,
       };
       cuentas.set(correoNormalizado, cuenta);
+      try {
+        await guardarNombre?.(cuenta.id, nombre.trim());
+      } catch (error) {
+        cuentas.delete(correoNormalizado);
+        throw error;
+      }
       return aSesion(cuenta);
     },
     async solicitarRecuperacion() {

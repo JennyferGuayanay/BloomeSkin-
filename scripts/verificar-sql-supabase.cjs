@@ -39,9 +39,10 @@ async function verificar() {
       CREATE PUBLICATION supabase_realtime;
     `);
     const migraciones = path.join(raiz, 'supabase/migrations');
-    for (const nombre of fs.readdirSync(migraciones).sort()) {
-      if (nombre.endsWith('.sql')) await db.exec(fs.readFileSync(path.join(migraciones, nombre), 'utf8'));
-    }
+    const archivos = fs.readdirSync(migraciones).filter((nombre) => nombre.endsWith('.sql')).sort();
+    const aplicar = (nombre) => db.exec(fs.readFileSync(path.join(migraciones, nombre), 'utf8'));
+    const migracionGeneral = '20261201000600_nombres_chat_general.sql';
+    for (const nombre of archivos.filter((archivo) => archivo < migracionGeneral)) await aplicar(nombre);
     await db.query(`INSERT INTO auth.users VALUES
       ($1,'cliente@example.invalid','{"rol":"vendedor"}'),($2,'vendedor@example.invalid','{}'),($3,'tercero@example.invalid','{}')`,
     [cliente,vendedor,tercero]);
@@ -89,7 +90,35 @@ async function verificar() {
     await leer("INSERT INTO mensajes(id,conversacion_id,tipo,referencia) VALUES($1,$2,'imagen',$3)",[idFoto,id,ruta]);
     await leer('SELECT publicar_actividad_chat($1,$2,$3,true,true)',[id,cliente,'prueba-1']);
 
+    await db.exec('RESET ROLE');
+    await leer("UPDATE auth.users SET raw_user_meta_data = jsonb_build_object('nombre', '  Ana María  ') WHERE id=$1",[cliente]);
+    await aplicar(migracionGeneral);
+    await db.query("INSERT INTO auth.users VALUES ($1,'nueva@example.invalid',jsonb_build_object('nombre','  Lucía  '))",
+      ['00000000-0000-4000-8000-000000000004']);
+    assert.equal((await leer("SELECT nombre FROM perfiles WHERE nombre='Lucía'")).length,1);
+    await actuar('authenticated',cliente);
+    assert.equal((await leer('SELECT nombre FROM perfiles'))[0].nombre,'Ana María');
+    assert.equal((await leer("SELECT (abrir_conversacion('producto-1',$1)).id",[cliente]))[0].id,id);
+    const [general] = await leer('SELECT * FROM abrir_conversacion(NULL,$1)',[cliente]);
+    assert.equal(general.producto_id,null);
+    assert.equal(general.vendedor_id,vendedor);
+    assert.notEqual(general.id,id);
+    assert.equal((await leer('SELECT * FROM abrir_conversacion(NULL,$1)',[cliente]))[0].id,general.id);
+    await assert.rejects(leer('SELECT * FROM abrir_conversacion(NULL,$1)',[tercero]));
+    await leer("UPDATE perfiles SET nombre='Ana' WHERE usuario_id=$1",[cliente]);
+    const idGeneral = `${cliente}-general`;
+    await leer("INSERT INTO mensajes(id,conversacion_id,tipo,texto) VALUES($1,$2,'texto','Consulta general')",[idGeneral,general.id]);
+    const idAdjuntoGeneral = `${cliente}-general-foto`;
+    const rutaGeneral = `${general.id}/${cliente}/${idAdjuntoGeneral}`;
+    await leer("INSERT INTO storage.objects VALUES('chat-adjuntos',$1)",[rutaGeneral]);
+    await leer("INSERT INTO mensajes(id,conversacion_id,tipo,referencia) VALUES($1,$2,'imagen',$3)",[idAdjuntoGeneral,general.id,rutaGeneral]);
+    await leer('SELECT publicar_actividad_chat($1,$2,$3,true,true)',[general.id,cliente,'general-1']);
+
     await actuar('authenticated',tercero);
+    assert.equal((await leer('SELECT nombre_contraparte($1) AS nombre',[cliente]))[0].nombre,null);
+    assert.equal((await leer('SELECT * FROM conversaciones WHERE id=$1',[general.id])).length,0);
+    assert.equal((await leer('SELECT * FROM mensajes WHERE conversacion_id=$1',[general.id])).length,0);
+    assert.equal((await leer('SELECT * FROM storage.objects WHERE name=$1',[rutaGeneral])).length,0);
     assert.equal((await leer('SELECT * FROM resultados_piel')).length,0);
     assert.equal((await leer('SELECT * FROM conversaciones WHERE id=$1',[id])).length,0);
     assert.equal((await leer('SELECT * FROM mensajes WHERE conversacion_id=$1',[id])).length,0);
@@ -101,6 +130,17 @@ async function verificar() {
     await assert.rejects(leer('SELECT marcar_leida($1,$2,now())',[id,tercero]));
 
     await actuar('authenticated',vendedor);
+    await assert.rejects(leer('SELECT * FROM abrir_conversacion(NULL,$1)',[vendedor]));
+    await leer("UPDATE perfiles SET nombre='Tienda Bloomé' WHERE usuario_id=$1",[vendedor]);
+    assert.equal((await leer('SELECT nombre_contraparte($1) AS nombre',[cliente]))[0].nombre,'Ana');
+    assert.equal((await leer('SELECT * FROM perfiles WHERE usuario_id=$1',[cliente])).length,0);
+    assert.equal((await leer('SELECT id FROM mensajes WHERE conversacion_id=$1',[general.id])).length,2);
+    assert.equal((await leer('SELECT * FROM storage.objects WHERE name=$1',[rutaGeneral])).length,1);
+    assert.deepEqual(await leer('SELECT * FROM leer_actividad_chat($1)',[general.id]),[{ participante_id:cliente,escribiendo:true }]);
+    await leer('SELECT marcar_leida($1,$2,now()+interval \'1 minute\')',[general.id,vendedor]);
+    assert.equal((await leer('SELECT participante_id FROM lecturas WHERE conversacion_id=$1',[general.id]))[0].participante_id,vendedor);
+    await leer("INSERT INTO mensajes(id,conversacion_id,tipo,texto) VALUES($1,$2,'texto','Hola, ¿en qué te ayudo?')",
+      [`${vendedor}-respuesta-general`,general.id]);
     assert.equal((await leer('SELECT id FROM mensajes WHERE conversacion_id=$1',[id])).length,2);
     assert.equal((await leer('SELECT * FROM storage.objects WHERE name=$1',[ruta])).length,1);
     assert.deepEqual(await leer('SELECT * FROM leer_actividad_chat($1)',[id]),[{ participante_id:cliente,escribiendo:true }]);
@@ -115,18 +155,34 @@ async function verificar() {
     await leer("UPDATE productos SET activo=false WHERE id='producto-1'");
 
     await actuar('authenticated',cliente);
+    assert.equal((await leer('SELECT nombre_contraparte($1) AS nombre',[vendedor]))[0].nombre,'Tienda Bloomé');
+    assert.equal((await leer('SELECT id FROM mensajes WHERE conversacion_id=$1',[general.id])).length,3);
     assert.equal((await leer('SELECT * FROM storage.objects WHERE name=$1',[fotoProducto])).length,0);
     await assert.rejects(leer("SELECT abrir_conversacion('producto-1',$1)",[cliente]));
     await assert.rejects(leer("SELECT cambiar_carrito($1,'producto-1',2,false)",[cliente]));
     await assert.rejects(leer("SELECT cambiar_carrito($1,'producto-2',2,false)",[tercero]));
     await leer("SELECT cambiar_carrito($1,'producto-2',2,false)",[cliente]);
+    await leer("INSERT INTO favoritos(cliente_id,producto_id) VALUES($1,'producto-2')",[cliente]);
     await leer('SELECT confirmar_carrito($1)',[cliente]);
     assert.equal((await leer('SELECT total_centavos::int AS total FROM pedidos'))[0].total,3800);
     assert.equal((await leer('SELECT * FROM carrito')).length,0);
     await assert.rejects(leer('SELECT confirmar_carrito($1)',[cliente]));
     await actuar('authenticated',tercero);
     assert.equal((await leer('SELECT * FROM pedidos')).length,0);
-    console.log('SQL local correcto: 5 migraciones, seed idempotente, roles, RLS de chat y Storage, lectura, presencia, checkout y cuestionario.');
+    await db.exec('RESET ROLE');
+    const consultaCatalogo = "SELECT id, vendedor_id, activo, foto, precio_centavos FROM productos ORDER BY id";
+    const antes = await leer(consultaCatalogo);
+    const catalogo = fs.readFileSync(path.join(raiz, 'supabase/actualizar_catalogo.sql'), 'utf8');
+    await db.exec(catalogo);
+    await db.exec(catalogo);
+    assert.deepEqual(await leer(consultaCatalogo),antes);
+    assert.equal((await leer("SELECT nombre FROM productos WHERE id='producto-2'"))[0].nombre,'Heartleaf Pore Control Cleansing Oil');
+    assert.equal((await leer('SELECT count(*)::int AS cantidad FROM fichas_producto'))[0].cantidad,12);
+    assert.equal((await leer('SELECT producto_id FROM favoritos'))[0].producto_id,'producto-2');
+    assert.equal((await leer('SELECT total_centavos::int AS total FROM pedidos'))[0].total,3800);
+    assert.equal((await leer('SELECT id FROM mensajes WHERE conversacion_id=$1',[id])).length,2);
+    assert.equal((await leer('SELECT id FROM mensajes WHERE conversacion_id=$1',[general.id])).length,3);
+    console.log('SQL local correcto: migración incremental, nombres, chat general y por producto, RLS, historial y catálogo actualizado sin perder referencias.');
   } finally {
     await db.close();
   }

@@ -7,7 +7,7 @@ export type EscenarioContratoChat = {
   cliente: ChatContrato;
   vendedor: ChatContrato;
   tercero: ChatContrato;
-  datos: Omit<Conversacion, 'id'>;
+  datos: Parameters<RepositorioConversaciones['abrirConversacion']>[0];
   otroProducto: string;
   terceroId: string;
   idMensaje: (orden: number) => string;
@@ -48,6 +48,21 @@ export function probarContratoChat(nombre: string, preparar: () => EscenarioCont
       await expect(escenario.cliente.abrirConversacion(escenario.datos)).resolves.toEqual(conversacion);
       await expect(escenario.cliente.abrirConversacion({ ...escenario.datos, productoId: escenario.otroProducto }))
         .resolves.not.toEqual(conversacion);
+    });
+
+    it('comparte la consulta general con el vendedor, separada del historial del producto', async () => {
+      const { clienteId, vendedorId } = escenario.datos;
+      const [general, repetida] = await Promise.all([
+        escenario.cliente.abrirConversacionGeneral(clienteId),
+        escenario.cliente.abrirConversacionGeneral(clienteId),
+      ]);
+      expect(general).toEqual(repetida);
+      expect(general).toMatchObject({ productoId: null, clienteId, vendedorId });
+      expect(general.id).not.toBe(conversacion.id);
+      const guardado = await escenario.cliente.enviarMensaje({ ...mensaje, conversacionId: general.id });
+      await expect(escenario.vendedor.listarMensajes(general.id, vendedorId)).resolves.toEqual([guardado]);
+      await expect(escenario.cliente.listarMensajes(conversacion.id, clienteId)).resolves.toEqual([]);
+      await expect(escenario.tercero.listarMensajes(general.id, escenario.terceroId)).rejects.toThrow();
     });
 
     it('comparte el historial y restringe el acceso de terceros', async () => {

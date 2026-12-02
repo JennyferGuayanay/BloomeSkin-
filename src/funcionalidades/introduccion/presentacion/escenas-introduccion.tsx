@@ -49,7 +49,7 @@ function Aparicion({ children, orden, desplazamiento, indice, ancho, reducido, e
 
 function Envase({ productos, id, alto }: { productos: ReadonlyMap<string, Producto>; id: string; alto: number }) {
   const producto = productos.get(id);
-  return producto ? <IlustracionProducto producto={producto} alto={alto} /> : <View style={{ height: alto }} />;
+  return producto ? <IlustracionProducto producto={producto} alto={alto} decorativa /> : <View style={{ height: alto }} />;
 }
 
 // Escena 1: la tienda. Arco salvia, flor Lottie y productos flotando a distintas profundidades.

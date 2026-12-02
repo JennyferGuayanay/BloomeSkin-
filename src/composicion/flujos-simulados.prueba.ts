@@ -9,6 +9,25 @@ const producto = 'producto-1';
 const otroProducto = 'producto-2';
 
 describe('Publicación y flujos de cliente', () => {
+  it('guarda el nombre del registro y refleja cambios de ambos roles en el chat general', async () => {
+    const app = crearDependenciasSimuladas();
+    const sesion = await app.autenticacion.registrarCliente({
+      nombre: '  Ana María ', correo: 'ana@example.invalid', clave: 'clave-prueba',
+    });
+    const nuevaCliente = sesion!.id;
+    const perfilCliente = await app.perfiles.obtener(nuevaCliente);
+    expect(perfilCliente.nombre).toBe('Ana María');
+    const general = await app.chat.iniciarConversacionGeneral(nuevaCliente);
+    await app.perfiles.guardar(nuevaCliente, { ...perfilCliente, nombre: 'Ana' });
+    await app.perfiles.guardar(vendedor, { ...await app.perfiles.obtener(vendedor), nombre: 'Tienda Bloomé' });
+    await expect(app.chat.resumenes.obtener(general.id, vendedor)).resolves.toMatchObject({
+      producto: null, contraparte: { nombre: 'Ana' },
+    });
+    await expect(app.chat.resumenes.obtener(general.id, nuevaCliente)).resolves.toMatchObject({
+      producto: null, contraparte: { nombre: 'Tienda Bloomé' },
+    });
+  });
+
   it('retira productos de catálogo y ficha y bloquea añadir o iniciar una consulta al desactivar', async () => {
     const app = crearDependenciasSimuladas();
     const conversacion = await app.chat.iniciarConsulta(cliente, producto);

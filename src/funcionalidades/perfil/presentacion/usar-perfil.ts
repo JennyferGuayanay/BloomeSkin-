@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { clavesConsulta } from '@/compartido/presentacion/claves-consulta';
 import { useDependencias, useSesion } from '@/composicion/proveedores';
-import { nombreProvisional } from '../dominio/perfil';
+import { nombreVisible } from '../dominio/perfil';
 
 export function usePerfil() {
   const { perfiles } = useDependencias();
@@ -13,6 +13,6 @@ export function usePerfil() {
     queryFn: () => perfiles.obtener(usuarioId),
     enabled: !!usuarioId,
   });
-  const nombre = consulta.data?.nombre || nombreProvisional(usuarioId);
+  const nombre = nombreVisible(consulta.data?.nombre, sesion?.rol);
   return { consulta, perfil: consulta.data, nombre, sesion };
 }

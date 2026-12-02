@@ -2,7 +2,7 @@
 
 ## Contratos actuales
 
-`RepositorioConversaciones`, `RepositorioMensajes` y `ObservadorMensajes` aíslan los consumidores del proveedor. Una conversación vincula producto, cliente y vendedor. El mensaje tiene un ID estable, autor, fecha y contenido de texto o referencia de imagen. La suite inicial comprueba reutilización de conversaciones, permisos, historial, referencias de imagen, entrega de eventos y cancelación. Actualmente se ejecuta contra datos en memoria.
+`RepositorioConversaciones`, `RepositorioMensajes` y `ObservadorMensajes` aíslan los consumidores del proveedor. Una conversación vincula un cliente y un vendedor. Si es una consulta general, `productoId` es `null`. Si se abrió desde un producto, conserva su ID. El mensaje tiene un ID estable, autor, fecha y contenido de texto o referencia de imagen. La suite común comprueba reutilización de ambos tipos de conversación, permisos, historial, referencias de imagen, entrega de eventos y cancelación. Actualmente se ejecuta contra datos en memoria.
 
 Contratos añadidos en la fase 2 de interfaz, también en `chat/aplicacion/repositorio-chat.ts`: `CanalPresencia` (presencia al observar y escritura temporal, para Realtime Presence y Broadcast), `RepositorioLecturas` (lectura persistente por participante que solo avanza) y `AlmacenAdjuntos` (subida de imágenes y resolución de referencias, para Storage). `SelectorImagenes` abre la galería del sistema y `MonitorConexion` expone el estado real de la red. El caso de uso `crearResumenConversaciones` compone conversaciones, mensajes, lecturas, catálogo completo y nombres de perfil. `SimulacionChat` solo existe con adaptadores simulados y no forma parte del contrato de producción.
 
@@ -21,6 +21,8 @@ Contratos añadidos en la fase 2 de interfaz, también en `chat/aplicacion/repos
 4. Sincronizar el tramo final con una ventana de corte acordada. Cambiar la fábrica en composición y validar el historial y las suscripciones. Conservar el origen y definir cómo reconciliar mensajes nuevos si se requiere reversión.
 
 Las pantallas y los casos de uso seguirán consumiendo los contratos de aplicación durante el cambio de proveedor.
+
+El futuro adaptador implementará `abrirConversacionGeneral(clienteId)`. El servidor asignará al vendedor, reutilizará la conversación general vigente del cliente y evitará duplicados concurrentes. Las consultas por producto seguirán siendo únicas por cliente, producto y vendedor. Al copiar los datos se conservarán los identificadores de ambos tipos de conversación y el valor nulo se traducirá al contrato de dominio sin inventar un producto. La contraparte solo podrá consultar el nombre visible cuando comparta una conversación. Teléfono, biografía, correo y demás datos del perfil seguirán bajo los permisos de la cuenta propietaria.
 
 ## Implementación local de Supabase
 

@@ -2,6 +2,8 @@ import type { ClienteSupabase } from '@/compartido/infraestructura/cliente-supab
 
 import { crearAutenticacionSupabase } from './autenticacion-supabase';
 
+jest.mock('expo-linking', () => ({ createURL: (ruta: string) => `bloomeskin://${ruta}` }));
+
 jest.mock('@/compartido/infraestructura/almacen-sesion', () => {
   const valores = new Map<string, string>();
   return { almacenSesion: {
@@ -22,6 +24,7 @@ function prepararCliente(redirectType: string | null) {
     getSession: jest.fn().mockResolvedValue({ data: { session: {} }, error: null }),
     getUser: jest.fn().mockResolvedValue({ data: { user: usuario }, error: null }),
     signInWithPassword: jest.fn().mockResolvedValue({ error: null }),
+    signUp: jest.fn().mockResolvedValue({ data: { session: null }, error: null }),
     signOut: jest.fn().mockResolvedValue({ error: null }),
     updateUser: jest.fn().mockResolvedValue({ error: null }),
   };
@@ -35,6 +38,17 @@ function prepararCliente(redirectType: string | null) {
 }
 
 describe('Adaptador de autenticación Supabase con transporte simulado', () => {
+  it('envía el nombre al registro incluso si la cuenta requiere confirmar el correo', async () => {
+    const { adaptador, auth } = prepararCliente(null);
+    await expect(adaptador.registrarCliente({
+      nombre: '  Ana María  ', correo: 'ana@example.invalid', clave: 'clave-prueba',
+    })).resolves.toBeNull();
+    expect(auth.signUp).toHaveBeenCalledWith({
+      email: 'ana@example.invalid', password: 'clave-prueba',
+      options: { data: { nombre: 'Ana María' }, emailRedirectTo: expect.any(String) },
+    });
+  });
+
   it('valida el rol del perfil y descarta el rol de los metadatos públicos', async () => {
     const { adaptador } = prepararCliente(null);
     await expect(adaptador.iniciarSesion({ correo: 'persona@example.invalid', clave: 'clave-prueba' }))

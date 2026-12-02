@@ -2,7 +2,8 @@ import type { Conversacion, Mensaje } from '../dominio/conversacion';
 
 export interface RepositorioConversaciones {
   listarConversaciones(participanteId: string): Promise<readonly Conversacion[]>;
-  abrirConversacion(datos: Omit<Conversacion, 'id'>): Promise<Conversacion>;
+  abrirConversacion(datos: Omit<Conversacion, 'id' | 'productoId'> & { productoId: string }): Promise<Conversacion>;
+  abrirConversacionGeneral(clienteId: string): Promise<Conversacion>;
 }
 
 export interface RepositorioMensajes {

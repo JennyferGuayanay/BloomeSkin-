@@ -131,14 +131,14 @@ function Formulario({ inicial, vendedorId }: { inicial: Inicial; vendedorId: str
         </formulario.Subscribe>
       )}>
       {multimedia && producto && <Boton etiqueta="Cambiar foto" compacto variante="contorno" cargando={foto.isPending} alPresionar={() => foto.mutate()} />}
-      {/* Vista previa en vivo del envase ilustrado con los datos del borrador. */}
+      {/* Vista previa de la foto y los datos del borrador. */}
       <formulario.Subscribe selector={(estado) => [estado.values.nombre, estado.values.marca, estado.values.precio] as const}>
         {([nombre, marca, precio]) => (
           <View style={[estilos.vista, { backgroundColor: categorias[categoria].fondo }]}>
             <IlustracionProducto
               alto={150}
               producto={{ id, nombre: nombre || 'Nuevo producto', marca: marca || 'Marca', vendedorId, categoria,
-                precioCentavos: aCentavos(precio) ?? 0, tiposPiel: pieles, activo }}
+                precioCentavos: aCentavos(precio) ?? 0, tiposPiel: pieles, activo, fotoUri: producto?.fotoUri }}
             />
             <View style={estilos.vistaTexto}>
               <Texto variante="etiqueta" color={colores.textoSuave} numberOfLines={1}>{marca || 'Marca'}</Texto>
@@ -159,7 +159,7 @@ function Formulario({ inicial, vendedorId }: { inicial: Inicial; vendedorId: str
       </formulario.Field>
       <formulario.Field name="marca">
         {(campo) => (
-          <CampoTexto etiqueta="Marca" icono="tienda" placeholder="Ej.: Bruma de Seúl" value={campo.state.value}
+          <CampoTexto etiqueta="Marca" icono="tienda" placeholder="Ej.: Anua" value={campo.state.value}
             onChangeText={campo.handleChange} onBlur={campo.handleBlur} maxLength={60} error={campo.state.meta.errors[0]?.message} />
         )}
       </formulario.Field>

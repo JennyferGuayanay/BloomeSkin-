@@ -1,6 +1,6 @@
 export type Conversacion = Readonly<{
   id: string;
-  productoId: string;
+  productoId: string | null;
   clienteId: string;
   vendedorId: string;
 }>;

@@ -3,9 +3,10 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { colores } from '@/compartido/diseno/colores';
+import { Icono } from '@/compartido/presentacion/icono';
 import { Texto } from '@/compartido/presentacion/texto';
 import type { Producto } from '../dominio/producto';
-import { fotografias, type PaletaEnvase, paletaDe } from './apariencia-producto';
+import { categorias, fotografias, type PaletaEnvase, paletaDe } from './apariencia-producto';
 
 function Brillo({ alto }: { alto: number }) {
   return <View style={[estilos.brillo, { width: alto * 0.035, borderRadius: alto }]} />;
@@ -27,12 +28,20 @@ function Etiqueta({ producto, paleta, alto, ancho }: { producto: Producto; palet
   );
 }
 
-// Envase ilustrado por categoría: tubo, gotero, tarro o dosificador.
-// Sustituye la fotografía del producto hasta contar con imágenes autorizadas.
-export function IlustracionProducto({ producto, alto }: { producto: Producto; alto: number }) {
+export function IlustracionProducto({ producto, alto, decorativa = false }: {
+  producto: Producto; alto: number; decorativa?: boolean;
+}) {
   const foto = producto.fotoUri ?? fotografias[producto.id];
   if (foto) {
-    return <Image source={foto} contentFit="contain" style={{ width: alto * 0.9, height: alto }} accessibilityIgnoresInvertColors />;
+    return <Image source={foto} contentFit="contain" cachePolicy="memory-disk" recyclingKey={producto.id}
+      style={{ width: alto * 0.9, height: alto }} accessibilityIgnoresInvertColors />;
+  }
+  if (!decorativa) {
+    return (
+      <View style={[estilos.sinFoto, { width: alto * 0.9, height: alto }]}>
+        <Icono nombre={categorias[producto.categoria].icono} tamano={alto * 0.33} color={colores.textoSuave} />
+      </View>
+    );
   }
 
   const paleta = paletaDe(producto);
@@ -106,6 +115,7 @@ export function IlustracionProducto({ producto, alto }: { producto: Producto; al
 }
 
 const estilos = StyleSheet.create({
+  sinFoto: { alignItems: 'center', justifyContent: 'center' },
   brillo: { position: 'absolute', left: '14%', top: '12%', bottom: '12%', backgroundColor: '#FFFFFF', opacity: 0.38 },
   etiqueta: { alignItems: 'center' },
   fila: { flexDirection: 'row', alignItems: 'flex-start', marginLeft: '10%' },

@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
@@ -16,7 +16,7 @@ import { formatearMomento } from '@/compartido/presentacion/formatear-fecha';
 import { Icono } from '@/compartido/presentacion/icono';
 import { useEntrada, useEscalaPresion } from '@/compartido/presentacion/movimiento';
 import { BarraSuperior } from '@/compartido/presentacion/pantalla';
-import { EstadoError, Esqueleto } from '@/compartido/presentacion/superficies';
+import { Aviso, EstadoError, Esqueleto } from '@/compartido/presentacion/superficies';
 import { Texto } from '@/compartido/presentacion/texto';
 import { useDependencias, useSesion } from '@/composicion/proveedores';
 import { categorias } from '@/funcionalidades/catalogo/presentacion/apariencia-producto';
@@ -32,6 +32,10 @@ function vistaPrevia(resumen: ResumenConversacion, participanteId: string) {
   return ultimo.contenido.tipo === 'texto' ? `${prefijo}${ultimo.contenido.texto}` : `${prefijo}📷 Imagen`;
 }
 
+function asunto({ conversacion, producto }: ResumenConversacion) {
+  return conversacion.productoId === null ? 'Conversación general' : (producto?.nombre ?? 'Producto retirado');
+}
+
 function FilaConversacion({ resumen, participanteId }: { resumen: ResumenConversacion; participanteId: string }) {
   const presion = useEscalaPresion(0.98);
   const { producto, contraparte, ultimoMensaje, noLeidos } = resumen;
@@ -40,14 +44,14 @@ function FilaConversacion({ resumen, participanteId }: { resumen: ResumenConvers
     <Animated.View style={presion.estilo}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${contraparte.nombre}, consulta sobre ${producto?.nombre ?? 'un producto retirado'}. ${vistaPrevia(resumen, participanteId)}${conNoLeidos ? `. ${noLeidos} sin leer` : ''}`}
+        accessibilityLabel={`${contraparte.nombre}. ${asunto(resumen)}. ${vistaPrevia(resumen, participanteId)}${conNoLeidos ? `. ${noLeidos} sin leer` : ''}`}
         onPress={() => router.push({ pathname: '/chat/[conversacionId]', params: { conversacionId: resumen.conversacion.id } })}
         onPressIn={presion.alPresionar}
         onPressOut={presion.alSoltar}
         style={[estilos.fila, conNoLeidos && estilos.filaNoLeida]}>
         {/* Fotografía del producto con la inicial de la otra persona superpuesta. */}
         <View>
-          <View style={[estilos.foto, { backgroundColor: producto ? categorias[producto.categoria].fondo : colores.cremaProfunda }]}>
+          <View style={[estilos.foto, producto ? { backgroundColor: categorias[producto.categoria].fondo } : estilos.fotoSinProducto]}>
             {producto ? <IlustracionProducto producto={producto} alto={58} /> : <Icono nombre="chat" color={colores.textoSuave} />}
           </View>
           <View style={estilos.avatar}><Avatar nombre={contraparte.nombre} tamano={28} /></View>
@@ -61,7 +65,7 @@ function FilaConversacion({ resumen, participanteId }: { resumen: ResumenConvers
               </Texto>
             )}
           </View>
-          <Texto variante="pequeno" color={colores.textoSuave} numberOfLines={1}>{producto?.nombre ?? 'Producto retirado'}</Texto>
+          <Texto variante="pequeno" color={colores.textoSuave} numberOfLines={1}>{asunto(resumen)}</Texto>
           <View style={estilos.filaCabecera}>
             <Texto
               variante="secundario"
@@ -94,6 +98,13 @@ export function BandejaConversaciones() {
   const esCliente = sesion?.rol === 'cliente';
   const clave = clavesConsulta.resumenes(participanteId);
   const resumenes = useQuery({ queryKey: clave, queryFn: () => chat.resumenes.listar(participanteId), enabled: !!participanteId });
+  const iniciarGeneral = useMutation({
+    mutationFn: () => chat.iniciarConversacionGeneral(participanteId),
+    onSuccess: ({ id }) => {
+      void consultas.invalidateQueries({ queryKey: clave });
+      router.push({ pathname: '/chat/[conversacionId]', params: { conversacionId: id } });
+    },
+  });
 
   useFocusEffect(useCallback(() => {
     void resumenes.refetch();
@@ -112,8 +123,8 @@ export function BandejaConversaciones() {
   }, [chat, consultas, ids, participanteId]);
 
   const termino = busqueda.trim().toLocaleLowerCase('es');
-  const lista = (resumenes.data ?? []).filter(({ contraparte, producto }) =>
-    !termino || `${contraparte.nombre} ${producto?.nombre ?? ''}`.toLocaleLowerCase('es').includes(termino));
+  const lista = (resumenes.data ?? []).filter((resumen) =>
+    !termino || `${resumen.contraparte.nombre} ${asunto(resumen)}`.toLocaleLowerCase('es').includes(termino));
   const sinLeer = (resumenes.data ?? []).reduce((total, { noLeidos }) => total + noLeidos, 0);
 
   return (
@@ -123,7 +134,7 @@ export function BandejaConversaciones() {
         <Animated.View entering={entrada(0)} style={estilos.titulo}>
           <Texto variante="etiqueta" color={colores.textoSuave}>{esCliente ? 'Tus consultas' : 'Bandeja del vendedor'}</Texto>
           <Texto variante="titulo1">
-            Conversaciones{sinLeer > 0 ? <Texto variante="titulo1" color={colores.rosaProfundo} estilo={{ fontFamily: tipografias.tituloItalica }}> · {sinLeer} nuevas</Texto> : null}
+            Conversaciones{sinLeer > 0 ? <Texto variante="titulo1" color={colores.rosaProfundo} estilo={{ fontFamily: tipografias.tituloItalica }}> · {sinLeer} {sinLeer === 1 ? 'nueva' : 'nuevas'}</Texto> : null}
           </Texto>
         </Animated.View>
       </View>
@@ -132,6 +143,11 @@ export function BandejaConversaciones() {
         contentContainerStyle={[estilos.contenido, estilos.lista, { paddingBottom: bottom + espacios.xl }]}
         keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={resumenes.isRefetching} onRefresh={() => void resumenes.refetch()} tintColor={colores.verdeProfundo} colors={[colores.verdeProfundo]} />}>
+        {esCliente && (
+          <Boton etiqueta="Iniciar conversación general" iconoFinal="chat" cargando={iniciarGeneral.isPending}
+            deshabilitado={!conectado} alPresionar={() => iniciarGeneral.mutate()} />
+        )}
+        {iniciarGeneral.isError && <Aviso mensaje={iniciarGeneral.error.message || 'No se pudo iniciar la conversación.'} />}
         {(resumenes.data?.length ?? 0) > 3 && (
           <View style={estilos.busqueda}>
             <Icono nombre="buscar" tamano={20} color={colores.textoSuave} />
@@ -154,8 +170,8 @@ export function BandejaConversaciones() {
             <Texto variante="titulo2" estilo={estilos.centrado}>{esCliente ? 'Aún no consultas a nadie' : 'Tu bandeja está en calma'}</Texto>
             <Texto variante="cuerpo" color={colores.textoSuave} estilo={estilos.centrado}>
               {esCliente
-                ? 'Abre un producto y toca «Consultar» para hablar con quien lo vende.'
-                : 'Cuando un cliente consulte por uno de tus productos, la conversación aparecerá aquí.'}
+                ? 'Inicia una conversación general o abre un producto para consultarlo con el vendedor.'
+                : 'Las conversaciones generales y las consultas por producto aparecerán aquí.'}
             </Texto>
             {esCliente && <Boton etiqueta="Explorar productos" iconoFinal="adelante" alPresionar={() => router.navigate('/cliente')} />}
           </Animated.View>
@@ -201,6 +217,7 @@ const estilos = StyleSheet.create({
   fila: { flexDirection: 'row', alignItems: 'center', gap: espacios.md, padding: espacios.sm, borderRadius: radios.lg, backgroundColor: colores.blanco },
   filaNoLeida: { backgroundColor: '#FFF4F7', borderWidth: 1, borderColor: colores.petalo },
   foto: { width: 60, height: 68, borderRadius: radios.md, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' },
+  fotoSinProducto: { backgroundColor: colores.cremaProfunda, justifyContent: 'center' },
   avatar: { position: 'absolute', right: -6, bottom: -6, borderRadius: 16, borderWidth: 2, borderColor: colores.blanco },
   filaCabecera: { flexDirection: 'row', alignItems: 'center', gap: espacios.xs },
   insignia: {

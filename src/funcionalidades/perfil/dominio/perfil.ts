@@ -15,8 +15,9 @@ export function perfilVacio(usuarioId: string): Perfil {
   return { usuarioId, nombre: '', telefono: '', biografia: '', tipoPiel: null };
 }
 
-// Nombre visible cuando la persona aún no completó su perfil: «cliente-demo» → «Cliente demo».
-export function nombreProvisional(usuarioId: string) {
-  const texto = usuarioId.replace(/[-_.]+/g, ' ').trim();
-  return texto ? texto.charAt(0).toUpperCase() + texto.slice(1) : 'Usuario';
+export function nombreVisible(nombre: string | undefined, rol: 'cliente' | 'vendedor' | undefined) {
+  const texto = nombre?.trim();
+  if (texto && !/^[0-9a-f]{8}[- ](?:[0-9a-f]{4}[- ]){3}[0-9a-f]{12}$/i.test(texto)) return texto;
+  if (rol === 'vendedor') return 'Vendedor';
+  return rol === 'cliente' ? 'Cliente' : 'Usuario';
 }

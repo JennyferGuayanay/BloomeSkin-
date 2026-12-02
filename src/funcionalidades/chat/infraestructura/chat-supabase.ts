@@ -11,6 +11,12 @@ export function crearChatSupabase(cliente: ClienteSupabase) {
   let secuencia = 0;
   const canal = () => cliente.channel(`cambios-chat-${++secuencia}`);
 
+  async function abrir(clienteId: string, productoId: string | null) {
+    const { data, error } = await cliente.rpc('abrir_conversacion', { p_producto: productoId, p_cliente: clienteId });
+    comprobar(error);
+    return aConversacion(data as FilaConversacion);
+  }
+
   async function verificarConversacion(conversacionId: string, participanteId: string) {
     const { data, error } = await cliente.from('conversaciones').select('cliente_id,vendedor_id').eq('id', conversacionId).maybeSingle();
     comprobar(error);
@@ -41,11 +47,8 @@ export function crearChatSupabase(cliente: ClienteSupabase) {
       comprobar(error);
       return (data ?? []).map(aConversacion).filter(({ clienteId, vendedorId }) => [clienteId, vendedorId].includes(participanteId));
     },
-    async abrirConversacion({ productoId, clienteId }) {
-      const { data, error } = await cliente.rpc('abrir_conversacion', { p_producto: productoId, p_cliente: clienteId });
-      comprobar(error);
-      return aConversacion(data as FilaConversacion);
-    },
+    abrirConversacion: ({ productoId, clienteId }) => abrir(clienteId, productoId),
+    abrirConversacionGeneral: (clienteId) => abrir(clienteId, null),
     listarMensajes,
     async enviarMensaje(mensaje) {
       const contenido = mensaje.contenido;

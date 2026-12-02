@@ -5,7 +5,7 @@ function copiarMensaje(mensaje: Mensaje): Mensaje {
   return { ...mensaje, contenido: { ...mensaje.contenido } };
 }
 
-export function crearChatSimulado(): RepositorioConversaciones & RepositorioMensajes & ObservadorMensajes {
+export function crearChatSimulado(vendedorGeneral = 'vendedor-demo'): RepositorioConversaciones & RepositorioMensajes & ObservadorMensajes {
   const conversaciones: Conversacion[] = [];
   const mensajes = new Map<string, Map<string, Mensaje>>();
   const suscripciones = new Map<string, Set<(mensaje: Mensaje) => void>>();
@@ -19,19 +19,25 @@ export function crearChatSimulado(): RepositorioConversaciones & RepositorioMens
     if (!conversacion || !esParticipante(conversacion, participanteId)) throw new Error('Conversación no disponible.');
   }
 
+  async function abrir(datos: Omit<Conversacion, 'id'>) {
+    const existente = conversaciones.find(({ productoId, clienteId, vendedorId }) =>
+      productoId === datos.productoId && clienteId === datos.clienteId && vendedorId === datos.vendedorId);
+    if (existente) return { ...existente };
+    const conversacion = { ...datos, id: `conversacion-${conversaciones.length + 1}` };
+    conversaciones.push(conversacion);
+    mensajes.set(conversacion.id, new Map());
+    return { ...conversacion };
+  }
+
   return {
     async listarConversaciones(participanteId) {
       return conversaciones.filter((conversacion) => esParticipante(conversacion, participanteId))
         .map((conversacion) => ({ ...conversacion }));
     },
-    async abrirConversacion(datos) {
-      const existente = conversaciones.find(({ productoId, clienteId, vendedorId }) =>
-        productoId === datos.productoId && clienteId === datos.clienteId && vendedorId === datos.vendedorId);
-      if (existente) return { ...existente };
-      const conversacion = { ...datos, id: `conversacion-${conversaciones.length + 1}` };
-      conversaciones.push(conversacion);
-      mensajes.set(conversacion.id, new Map());
-      return { ...conversacion };
+    abrirConversacion: abrir,
+    async abrirConversacionGeneral(clienteId) {
+      if (!clienteId || clienteId === vendedorGeneral) throw new Error('Inicia sesión como cliente.');
+      return abrir({ clienteId, productoId: null, vendedorId: vendedorGeneral });
     },
     async listarMensajes(conversacionId, participanteId) {
       exigirAcceso(conversacionId, participanteId);

@@ -56,7 +56,7 @@ export function paletaDe(producto: Producto): PaletaEnvase {
   return opciones[numero % opciones.length] ?? opciones[0];
 }
 
-// Fotografías autorizadas por producto. Mientras no existan, las tarjetas usan la ilustración de envase.
-// Para activar una foto: añade el archivo en assets/productos y registra aquí
+// Fotografías autorizadas empaquetadas por ID. El catálogo muestra un icono si falta la foto.
+// Para incluir un archivo de assets/productos, añade una entrada estática para Metro:
 // 'producto-1': require('../../../../assets/productos/producto-1.webp'),
 export const fotografias: Partial<Record<string, ImageSource>> = {};

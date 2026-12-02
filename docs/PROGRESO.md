@@ -1,5 +1,49 @@
 # Progreso de Bloomé Skin
 
+## Correcciones previas a la grabación con Supabase Realtime, 1 de diciembre de 2026
+
+- El registro solicita el nombre visible. Supabase lo recibe al crear la cuenta y el disparador lo guarda en `perfiles`. Ambos roles pueden cambiarlo en Editar perfil. Los perfiles vacíos muestran «Cliente» o «Vendedor» según corresponda. La contraparte solo puede consultar el nombre visible a través de una conversación compartida.
+- La bandeja del cliente permite iniciar o retomar la conversación general. Supabase privilegia un vendedor con productos activos al abrirla por primera vez. Se conserva el flujo «Consultar al vendedor» y el contexto de producto para los hilos anteriores. Los dos tipos comparten mensajes, adjuntos, presencia, escritura, lecturas, suscripciones y cola offline. El contrato para la futura integración queda documentado en [MIGRACION.md](MIGRACION.md).
+- «Login» abre el acceso desde los tres pasos de introducción. El singular de la bandeja se muestra como «1 nueva». Se conservaron las animaciones y la composición visual.
+- El catálogo usa doce productos reales con ingredientes clave y fichas basadas en las marcas. La actualización conserva IDs, vendedor, precios simulados, publicación, fotos existentes, favoritos, pedidos e historial. Las líneas de pedidos anteriores mantienen sus nombres y precios guardados.
+
+### Aplicar los dos SQL en el proyecto existente
+
+1. Abre **Supabase Dashboard → SQL Editor → New query** en el proyecto de Bloomé Skin. Copia y ejecuta el archivo completo [20261201000600_nombres_chat_general.sql](../supabase/migrations/20261201000600_nombres_chat_general.sql).
+2. En otra consulta, copia y ejecuta el archivo completo [actualizar_catalogo.sql](../supabase/actualizar_catalogo.sql). Usa los archivos tal como están, sin sustituir valores. Parte de los doce IDs ya sembrados y revierte la transacción si falta alguno. Las primeras cinco migraciones y el seed son los prerrequisitos ya aplicados en este proyecto.
+3. Reinicia la app y entra con ambas cuentas. Comprueba el nombre en el inicio y perfil del cliente y en el panel y perfil del vendedor. Cambia el nombre desde Editar perfil y vuelve a abrir el perfil y el chat de la otra cuenta.
+4. Desde la barra inferior del cliente, entra en Chat y toca **Iniciar conversación general**. Repite la acción para verificar que recupera el mismo hilo. Envía un mensaje con emoji y una imagen, y responde desde el vendedor. Comprueba presencia, escritura, lectura y reintento tras reconectar. Abre una conversación anterior y luego consulta desde un producto. Verifica que ambos historiales siguen disponibles y que la tarjeta de producto corresponde al hilo.
+
+### Fotografías autorizadas pendientes
+
+Las fichas oficiales que siguen son fuentes para las descripciones y los ingredientes. El catálogo muestra un icono de categoría cuando falta una foto. Para empaquetar fotos autorizadas, crea `assets/productos/` en la raíz y agrega los archivos de la tabla. Usa WebP con el lado mayor de hasta 800 px y apunta a un máximo de 120 KB por archivo para Android. En [apariencia-producto.ts](../src/funcionalidades/catalogo/presentacion/apariencia-producto.ts), registra cada archivo disponible por ID, como `'producto-1': require('../../../../assets/productos/producto-1.webp')`. Reinicia Metro para incluirlos. También puedes asociar cada foto desde el formulario de producto con la cuenta de vendedor. El componente común carga las fotografías en catálogo, ficha, favoritos, carrito, gestión del vendedor y chat.
+
+| ID existente | Archivo local | Ficha oficial |
+| --- | --- | --- |
+| producto-1 | `producto-1.webp` | [COSRX · Low pH Good Morning Gel Cleanser](https://www.cosrx.com/products/low-ph-good-morning-gel-cleanser) |
+| producto-2 | `producto-2.webp` | [Anua · Heartleaf Pore Control Cleansing Oil](https://anua.com/products/heartleaf-pore-control-cleansing-oil-200ml) |
+| producto-3 | `producto-3.webp` | [Anua · Heartleaf 77 Soothing Toner](https://anua.com/products/heartleaf-77-soothing-toner) |
+| producto-4 | `producto-4.webp` | [SKIN1004 · Madagascar Centella Ampoule](https://www.skin1004.com/products/skin1004-madagascar-centella-ampoule) |
+| producto-5 | `producto-5.webp` | [The Ordinary · Niacinamide 10% + Zinc 1%](https://theordinary.com/en-us/niacinamide-10-zinc-1-serum-100436.html) |
+| producto-6 | `producto-6.webp` | [The Ordinary · Hyaluronic Acid 2% + B5](https://theordinary.com/en-us/hyaluronic-acid-2-b5-serum-with-ceramides-769915233506.html) |
+| producto-7 | `producto-7.webp` | [TIRTIR · Ceramic Milk Ampoule](https://tirtir.global/products/ceramic-milk-ampoule) |
+| producto-8 | `producto-8.webp` | [Beauty of Joseon · Glow Serum](https://beautyofjoseon.com/products/glow-serum-propolis-niacinamide) |
+| producto-9 | `producto-9.webp` | [COSRX · Advanced Snail 96 Mucin Power Essence](https://www.cosrx.com/collections/snail-mucin/products/advanced-snail-96-mucin-power-essence) |
+| producto-10 | `producto-10.webp` | [SKIN1004 · Hyalu-Cica Water-Fit Sun Serum](https://www.skin1004.com/products/hyalu-cica-water-fit-sun-serum-spf50-pa?country=GB) |
+| producto-11 | `producto-11.webp` | [Beauty of Joseon · Relief Sun](https://beautyofjoseon.com/products/relief-sun-rice-probiotics?country=PH&currency=PHP) |
+| producto-12 | `producto-12.webp` | [TIRTIR · Milk Skin Toner](https://tirtir.global/products/milk-skin-toner) |
+
+### Verificación de las correcciones
+
+| Comprobación | Resultado |
+| --- | --- |
+| `npx tsc --noEmit` y `npx expo lint` | Correctos |
+| `npm test -- --runInBand` | 13 suites y 45 pruebas correctas |
+| `node scripts/verificar-sql-supabase.cjs` | PostgreSQL local comprobó el registro y la edición de nombres, ambos roles, el aislamiento de terceros y la actividad, lectura y adjuntos en ambos tipos de chat. Aplicó la migración sobre una conversación previa y ejecutó la actualización del catálogo dos veces, conservando los IDs, las fotos, los precios, los favoritos, los pedidos y el historial |
+| Expo Doctor 1.21.9 | 21 de 21 comprobaciones correctas |
+| `npx expo export --platform android` | Paquete de Android generado |
+| Supabase remoto y revisión visual en dispositivo | Pendientes de ejecutar con las dos cuentas tras aplicar los SQL. La verificación local cubre las políticas y la persistencia en PostgreSQL. La comprobación de WebSockets, galería y reconexión se realiza en el dispositivo |
+
 ## Fase 1 completada el 30 de noviembre de 2026
 
 - Expo SDK 57 y TypeScript estricto. Metro usa Uniwind y Tailwind 4. ESLint usa la configuración plana de Expo y Jest usa el preset Jest Expo.
@@ -27,7 +71,7 @@
 - En web no se incluye CanvasKit ni `@lottiefiles/dotlottie-react`. `aura-floral.web.tsx` y `animacion-flor.web.tsx` dibujan versiones estáticas.
 
 **Recursos gráficos pendientes.**
-1. Doce fotografías de producto autorizadas, una por `producto-1` a `producto-12`, en WebP o PNG con fondo transparente o liso claro, mínimo 1200 × 1200 px, guardadas en `assets/productos/producto-N.webp` y registradas en `fotografias` de `catalogo/presentacion/apariencia-producto.ts`. Mientras falten, se usan envases ilustrados.
+1. Doce fotografías de producto autorizadas. Consulta la lista y los tamaños de exportación en [Fotografías autorizadas pendientes](#fotografías-autorizadas-pendientes).
 2. Opcional: fotografía editorial horizontal para el banner de temporada (mínimo 1600 × 900 px) con licencia que permita uso en la app.
 3. Opcional: ilustraciones Lottie de marca para estados vacíos y celebración de pedido. La flor actual (`assets/animaciones/flor.json`) se generó para este proyecto.
 4. Icono de app y splash con la identidad de Bloomé: `app.json` aún usa los recursos de la plantilla de Expo.

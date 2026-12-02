@@ -13,6 +13,7 @@ import { Icono } from '@/compartido/presentacion/icono';
 import { Aviso } from '@/compartido/presentacion/superficies';
 import { Texto } from '@/compartido/presentacion/texto';
 import { useDependencias, useSesion } from '@/composicion/proveedores';
+import { limitesPerfil } from '@/funcionalidades/perfil/dominio/perfil';
 import { esquemaRegistro, fortalezaClave, mensajeError } from './esquemas';
 import { MarcoAutenticacion } from './marco-autenticacion';
 
@@ -58,18 +59,21 @@ export function PantallaRegistro() {
   const { guardarSesion } = useSesion();
   const [error, cambiarError] = useState('');
   const [confirmarCorreo, cambiarConfirmarCorreo] = useState(false);
+  const campoCorreo = useRef<TextInput>(null);
   const campoClave = useRef<TextInput>(null);
   const campoConfirmacion = useRef<TextInput>(null);
 
   const formulario = useForm({
-    defaultValues: { correo: '', clave: '', confirmacion: '' },
+    defaultValues: { nombre: '', correo: '', clave: '', confirmacion: '' },
     validationLogic: revalidateLogic(),
     validators: { onDynamic: esquemaRegistro },
     onSubmit: async ({ value }) => {
       cambiarError('');
       cambiarConfirmarCorreo(false);
       try {
-        const sesion = await autenticacion.registrarCliente({ correo: value.correo.trim().toLowerCase(), clave: value.clave });
+        const sesion = await autenticacion.registrarCliente({
+          nombre: value.nombre.trim(), correo: value.correo.trim().toLowerCase(), clave: value.clave,
+        });
         hapticos.exito();
         if (sesion) guardarSesion(sesion);
         else cambiarConfirmarCorreo(true);
@@ -103,9 +107,29 @@ export function PantallaRegistro() {
         <Texto variante="secundario" estilo={estilos.flex}>Registro de clientes. Si vendes en Bloomé, usa la cuenta que te asignamos.</Texto>
       </View>
 
+      <formulario.Field name="nombre">
+        {(campo) => (
+          <CampoTexto
+            etiqueta="Nombre visible"
+            icono="persona"
+            placeholder="Cómo quieres que te llamen"
+            autoComplete="name"
+            textContentType="name"
+            maxLength={limitesPerfil.nombre}
+            returnKeyType="next"
+            submitBehavior="submit"
+            onSubmitEditing={() => campoCorreo.current?.focus()}
+            value={campo.state.value}
+            onChangeText={campo.handleChange}
+            onBlur={campo.handleBlur}
+            error={campo.state.meta.errors[0]?.message}
+          />
+        )}
+      </formulario.Field>
       <formulario.Field name="correo">
         {(campo) => (
           <CampoTexto
+            ref={campoCorreo}
             etiqueta="Correo electrónico"
             icono="correo"
             placeholder="tu@correo.com"

@@ -2,7 +2,7 @@ import { crearChatSimulado } from '../infraestructura/chat-simulado';
 import { probarContratoChat } from './escenarios-contrato-chat';
 
 probarContratoChat('repositorio simulado', () => {
-  const chat = crearChatSimulado();
+  const chat = crearChatSimulado('vendedor-1');
   return {
     cliente: chat, vendedor: chat, tercero: chat,
     datos: { productoId: 'producto-1', clienteId: 'cliente-1', vendedorId: 'vendedor-1' },

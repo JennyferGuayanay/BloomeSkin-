@@ -1,8 +1,13 @@
-import { perfilVacio } from '../dominio/perfil';
+import { nombreVisible, perfilVacio } from '../dominio/perfil';
 import { crearPerfilesSimulados } from '../infraestructura/perfiles-simulados';
 import { crearPerfiles } from './perfiles';
 
 describe('Perfiles', () => {
+  it('usa el rol como nombre alternativo para perfiles vacíos o con un UUID guardado', () => {
+    expect(nombreVisible(' ', 'cliente')).toBe('Cliente');
+    expect(nombreVisible('00000000-0000-4000-8000-000000000001', 'vendedor')).toBe('Vendedor');
+    expect(nombreVisible('  Ana María  ', 'cliente')).toBe('Ana María');
+  });
   it('devuelve un perfil vacío para cuentas nuevas y guarda datos normalizados', async () => {
     const perfiles = crearPerfiles(crearPerfilesSimulados());
     await expect(perfiles.obtener('cliente-9')).resolves.toEqual(perfilVacio('cliente-9'));

@@ -1,6 +1,6 @@
 import type { Conversacion, Mensaje } from '../dominio/conversacion';
 
-export type FilaConversacion = { id: string; producto_id: string; cliente_id: string; vendedor_id: string };
+export type FilaConversacion = { id: string; producto_id: string | null; cliente_id: string; vendedor_id: string };
 export type FilaMensaje = {
   id: string; conversacion_id: string; autor_id: string; creado_en: string;
   tipo: 'texto' | 'imagen'; texto: string | null; referencia: string | null; descripcion: string | null;
