@@ -1,5 +1,24 @@
 # Progreso de Bloomé Skin
 
+## Migración del chat a Appwrite Realtime, 1 de diciembre de 2026
+
+- La composición elige `appwrite` o `supabase` con `EXPO_PUBLIC_PROVEEDOR_CHAT`. Se conserva Supabase Auth y el resto de la tienda. La interfaz, el dominio, los contratos de producción, los casos de uso y la cola offline permanecen intactos.
+- La función `chat-appwrite` valida cada Bearer en Supabase Auth y entrega un JWT temporal de Appwrite al usuario verificado. Los adaptadores usan TablesDB, Appwrite Realtime y Storage. Las lecturas y los mensajes se conservan en destino, y la presencia y escritura expiran en el servidor.
+- Se agregaron los scripts `configurar-chat-appwrite.mjs` y `migrar-chat-appwrite.mjs`. La validación comprueba participantes, identidad de dominio, fechas, permisos y SHA-256 de los adjuntos de mensajes. El servidor conserva el acceso acotado a adjuntos pendientes que se subieron antes del corte.
+- La configuración de Appwrite y el despliegue de `chat-appwrite` finalizaron correctamente. El historial remoto se copió y validó. Queda pendiente la prueba en dos dispositivos. El valor predeterminado sigue siendo `supabase`.
+- La Data API rechazaba las lecturas con HTTP 403 y SQLSTATE `42501` porque faltaba `SELECT` para `service_role`. Se aplicó el [permiso de lectura](../supabase/migrations/20261201000700_lectura_servidor_chat.sql) al proyecto remoto y se verificó que las cinco tablas conservan RLS. El script identifica ahora la tabla o el bucket que devuelve el error.
+- Las instrucciones de despliegue, las variables de pruebas aisladas, el inventario de archivos, el guion de 4:45 y el APK están en [MIGRACION.md](MIGRACION.md).
+
+| Verificación | Resultado |
+| --- | --- |
+| TypeScript, ESLint y Deno | Correctos |
+| Jest | 45 pruebas locales correctas. La suite remota quedó desactivada |
+| Autorización e idempotencia de Appwrite | 4 pruebas locales del servicio con transporte de prueba |
+| SQL de Supabase | Correcto en PostgreSQL local |
+| Exportación Android | Paquete generado con Appwrite seleccionado |
+| Expo Doctor | 20 de 21. React Native Directory marca `react-native-appwrite` como pendiente de validar con New Architecture. La exportación de Metro se completó y sigue pendiente la comprobación en dispositivo |
+| Historial remoto | Copia y validación sin escrituras completadas con 1 conversación, 3 mensajes, 2 lecturas y 0 adjuntos |
+
 ## Correcciones previas a la grabación con Supabase Realtime, 1 de diciembre de 2026
 
 - El registro solicita el nombre visible. Supabase lo recibe al crear la cuenta y el disparador lo guarda en `perfiles`. Ambos roles pueden cambiarlo en Editar perfil. Los perfiles vacíos muestran «Cliente» o «Vendedor» según corresponda. La contraparte solo puede consultar el nombre visible a través de una conversación compartida.

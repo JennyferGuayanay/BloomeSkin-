@@ -1,0 +1,5 @@
+project_id = "bloomeskin"
+
+[functions.chat-appwrite]
+# La función valida el Bearer contra Supabase Auth antes de abrir una sesión o acceder al chat.
+verify_jwt = false

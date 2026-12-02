@@ -1,5 +1,4 @@
 import type { ClienteSupabase } from '@/compartido/infraestructura/cliente-supabase';
-import { comprobar } from '@/compartido/infraestructura/cliente-supabase';
 import { crearConexionExpo } from '@/compartido/infraestructura/conexion-expo';
 import { crearMultimediaSupabase } from '@/compartido/infraestructura/multimedia-supabase';
 import { crearAutenticacionSupabase } from '@/funcionalidades/autenticacion/infraestructura/autenticacion-supabase';
@@ -10,9 +9,6 @@ import { crearFavoritosSupabase } from '@/funcionalidades/catalogo/infraestructu
 import { crearColaChat } from '@/funcionalidades/chat/aplicacion/cola-chat';
 import { crearConsultaProducto } from '@/funcionalidades/chat/aplicacion/iniciar-consulta';
 import { crearResumenConversaciones } from '@/funcionalidades/chat/aplicacion/resumir-conversaciones';
-import { crearActividadSupabase } from '@/funcionalidades/chat/infraestructura/actividad-supabase';
-import { crearAdjuntosSupabase } from '@/funcionalidades/chat/infraestructura/adjuntos-supabase';
-import { crearChatSupabase } from '@/funcionalidades/chat/infraestructura/chat-supabase';
 import { crearPersistenciaCola } from '@/funcionalidades/chat/infraestructura/cola-local';
 import { crearSelectorImagenesExpo } from '@/funcionalidades/chat/infraestructura/selector-imagenes-expo';
 import { crearCompras } from '@/funcionalidades/compras/aplicacion/compras';
@@ -21,15 +17,29 @@ import { crearEvaluacionPiel } from '@/funcionalidades/cuestionario/aplicacion/e
 import { crearResultadosSupabase } from '@/funcionalidades/cuestionario/infraestructura/resultados-supabase';
 import { crearPerfiles } from '@/funcionalidades/perfil/aplicacion/perfiles';
 import { crearPerfilesSupabase } from '@/funcionalidades/perfil/infraestructura/perfiles-supabase';
+import { crearProveedorChat } from './crear-proveedor-chat';
 
 export function crearDependenciasSupabase(cliente: ClienteSupabase) {
   const repositorioCatalogo = crearCatalogoSupabase(cliente);
   const fichas = crearFichasSupabase(cliente);
   const catalogo = crearConsultaPublica(repositorioCatalogo, fichas);
   const conexion = crearConexionExpo();
-  const { repositorio: chat, lecturas, observarBandeja } = crearChatSupabase(cliente);
-  const adjuntos = crearAdjuntosSupabase(cliente);
-  const autenticacionPersistente = crearAutenticacionSupabase(cliente);
+  const { repositorio: chat, lecturas, observarBandeja, adjuntos, presencia, nombreDe, reiniciarSesion, completarProductos } =
+    crearProveedorChat(cliente, conexion);
+  const autenticacion = crearAutenticacionSupabase(cliente);
+  const autenticacionPersistente = reiniciarSesion ? {
+    ...autenticacion,
+    async cerrarSesion() {
+      await reiniciarSesion();
+      await autenticacion.cerrarSesion();
+    },
+    observarSesion(cambiar: Parameters<typeof autenticacion.observarSesion>[0]) {
+      return autenticacion.observarSesion((sesion) => {
+        if (!sesion) void reiniciarSesion();
+        cambiar(sesion);
+      });
+    },
+  } : autenticacion;
   const { carrito, pedidos, transacciones } = crearRepositoriosComprasSupabase(cliente);
 
   return {
@@ -52,14 +62,11 @@ export function crearDependenciasSupabase(cliente: ClienteSupabase) {
       iniciarConsulta: crearConsultaProducto(catalogo, chat),
       iniciarConversacionGeneral: chat.abrirConversacionGeneral,
       resumenes: crearResumenConversaciones({
-        conversaciones: chat, mensajes: chat, lecturas, catalogo: repositorioCatalogo,
-        async nombreDe(usuarioId) {
-          const { data, error } = await cliente.rpc('nombre_contraparte', { p_usuario: usuarioId });
-          comprobar(error);
-          return typeof data === 'string' ? data : '';
-        },
+        conversaciones: chat, mensajes: chat, lecturas,
+        catalogo: completarProductos ? { listar: async () => completarProductos(await repositorioCatalogo.listar()) } : repositorioCatalogo,
+        nombreDe,
       }),
-      presencia: crearActividadSupabase(cliente, conexion),
+      presencia,
       lecturas, adjuntos, selectorImagenes: crearSelectorImagenesExpo(),
       simulacion: null,
       cola: crearColaChat(crearPersistenciaCola(), chat, adjuntos, conexion),

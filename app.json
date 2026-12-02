@@ -8,9 +8,11 @@
     "scheme": "bloomeskin",
     "userInterfaceStyle": "light",
     "ios": {
+      "bundleIdentifier": "com.bloomeskin.app",
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.bloomeskin.app",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

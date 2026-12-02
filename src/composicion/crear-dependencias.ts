@@ -78,5 +78,8 @@ export type Dependencias = ReturnType<typeof crearDependenciasSimuladas>;
 
 export function crearDependencias(): Dependencias {
   const cliente = crearClienteSupabase();
+  if (!cliente && process.env.EXPO_PUBLIC_PROVEEDOR_CHAT === 'appwrite') {
+    throw new Error('Appwrite requiere autenticación principal de Supabase.');
+  }
   return cliente ? crearDependenciasSupabase(cliente) : crearDependenciasSimuladas();
 }

@@ -12,16 +12,18 @@ export type EscenarioContratoChat = {
   terceroId: string;
   idMensaje: (orden: number) => string;
   prepararImagen: (mensaje: Mensaje) => Promise<string>;
+  verificarAdjuntoPrivado?: (mensaje: Mensaje, referencia: string) => Promise<void>;
+  esperaEventoMs?: number;
   cerrar?: () => void | Promise<void>;
 };
 
-async function esperarMensaje(pendiente: Promise<Mensaje>) {
+async function esperarMensaje(pendiente: Promise<Mensaje>, espera = 3000) {
   let temporizador: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
       pendiente,
       new Promise<never>((_, rechazar) => {
-        temporizador = setTimeout(() => rechazar(new Error('No se recibió el evento Realtime.')), 3000);
+        temporizador = setTimeout(() => rechazar(new Error('No se recibió el evento Realtime.')), espera);
       }),
     ]);
   } finally { clearTimeout(temporizador); }
@@ -81,6 +83,7 @@ export function probarContratoChat(nombre: string, preparar: () => EscenarioCont
       expect(guardada.contenido).toMatchObject(imagen.contenido);
       await expect(escenario.vendedor.listarMensajes(conversacion.id, escenario.datos.vendedorId))
         .resolves.toEqual([guardada]);
+      await escenario.verificarAdjuntoPrivado?.(guardada, referencia);
     });
 
     it('entrega eventos, reintenta por ID y permite cancelar', async () => {
@@ -90,7 +93,7 @@ export function probarContratoChat(nombre: string, preparar: () => EscenarioCont
       const cancelar = escenario.vendedor.observarMensajes(conversacion.id, escenario.datos.vendedorId, recibir);
       try {
         const guardado = await escenario.cliente.enviarMensaje(mensaje);
-        await expect(esperarMensaje(evento)).resolves.toEqual(guardado);
+        await expect(esperarMensaje(evento, escenario.esperaEventoMs)).resolves.toEqual(guardado);
         await expect(escenario.cliente.enviarMensaje(mensaje)).resolves.toEqual(guardado);
         expect(recibir).toHaveBeenCalledTimes(1);
       } finally { cancelar(); }

@@ -20,6 +20,7 @@ async function verificar() {
     await db.exec(`
       CREATE ROLE anon NOLOGIN;
       CREATE ROLE authenticated NOLOGIN;
+      CREATE ROLE service_role NOLOGIN BYPASSRLS;
       CREATE SCHEMA auth;
       CREATE TABLE auth.users(id uuid PRIMARY KEY, email text NOT NULL, raw_user_meta_data jsonb);
       CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$
@@ -93,6 +94,16 @@ async function verificar() {
     await db.exec('RESET ROLE');
     await leer("UPDATE auth.users SET raw_user_meta_data = jsonb_build_object('nombre', '  Ana María  ') WHERE id=$1",[cliente]);
     await aplicar(migracionGeneral);
+    const permisosServidor = '20261201000700_lectura_servidor_chat.sql';
+    const tablasServidor = ['conversaciones', 'lecturas', 'mensajes', 'perfiles', 'productos'];
+    const permisos = () => leer(`SELECT relname AS tabla, relrowsecurity AS rls,
+      has_table_privilege('service_role', oid, 'SELECT') AS lectura,
+      has_table_privilege('service_role', oid, 'UPDATE') AS escritura
+      FROM pg_class WHERE relname = ANY($1::name[]) AND relnamespace = 'public'::regnamespace
+      ORDER BY relname`, [tablasServidor]);
+    assert.deepEqual(await permisos(), tablasServidor.map((tabla) => ({ tabla, rls: true, lectura: false, escritura: false })));
+    await aplicar(permisosServidor);
+    assert.deepEqual(await permisos(), tablasServidor.map((tabla) => ({ tabla, rls: true, lectura: true, escritura: false })));
     await db.query("INSERT INTO auth.users VALUES ($1,'nueva@example.invalid',jsonb_build_object('nombre','  Lucía  '))",
       ['00000000-0000-4000-8000-000000000004']);
     assert.equal((await leer("SELECT nombre FROM perfiles WHERE nombre='Lucía'")).length,1);

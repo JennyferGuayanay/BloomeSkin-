@@ -1,5 +1,10 @@
 {
   "build": {
+    "grabacion": {
+      "distribution": "internal",
+      "environment": "preview",
+      "android": { "buildType": "apk" }
+    },
     "development": {
       "developmentClient": true,
       "distribution": "internal"
