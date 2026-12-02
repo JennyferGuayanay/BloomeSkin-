@@ -12,18 +12,18 @@ export const anchoMaximo = 560;
 // Sombras tenues teñidas de verde. Android usa elevation y un color de sombra propio.
 export const sombras = {
   suave: Platform.select({
-    android: { elevation: 3, shadowColor: colores.verdeNoche },
+    android: { elevation: 3, shadowColor: colores.morado },
     default: {
-      shadowColor: colores.verdeNoche,
+      shadowColor: colores.morado,
       shadowOpacity: 0.08,
       shadowRadius: 18,
       shadowOffset: { width: 0, height: 8 },
     },
   }),
   flotante: Platform.select({
-    android: { elevation: 10, shadowColor: colores.verdeNoche },
+    android: { elevation: 10, shadowColor: colores.morado },
     default: {
-      shadowColor: colores.verdeNoche,
+      shadowColor: colores.morado,
       shadowOpacity: 0.16,
       shadowRadius: 28,
       shadowOffset: { width: 0, height: 14 },

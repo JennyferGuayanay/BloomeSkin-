@@ -9,7 +9,7 @@ import { Boton } from './boton';
 import { Icono, type NombreIcono } from './icono';
 import { Texto } from './texto';
 
-export function Tarjeta({ children, fondo = colores.blanco, elevada = false, estilo }: PropsWithChildren<{
+export function Tarjeta({ children, fondo = colores.tarjeta, elevada = false, estilo }: PropsWithChildren<{
   fondo?: string;
   elevada?: boolean;
   estilo?: StyleProp<ViewStyle>;

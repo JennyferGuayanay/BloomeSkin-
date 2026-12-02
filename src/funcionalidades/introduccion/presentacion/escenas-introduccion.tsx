@@ -1,14 +1,15 @@
+import { Image } from 'expo-image';
 import type { PropsWithChildren } from 'react';
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
 
 import { colores } from '@/compartido/diseno/colores';
 import { espacios, radios, sombras } from '@/compartido/diseno/tokens';
-import { AnimacionFlor } from '@/compartido/presentacion/animacion-flor';
 import { Destello, Flotante, Sticker } from '@/compartido/presentacion/decoracion';
 import { Icono } from '@/compartido/presentacion/icono';
 import { Texto } from '@/compartido/presentacion/texto';
 import type { Producto } from '@/funcionalidades/catalogo/dominio/producto';
+import { imagenesInicio } from '@/funcionalidades/catalogo/presentacion/apariencia-producto';
 import { IlustracionProducto } from '@/funcionalidades/catalogo/presentacion/ilustracion-producto';
 import { cercania, escalonado } from './progreso-pagina';
 
@@ -52,44 +53,40 @@ function Envase({ productos, id, alto }: { productos: ReadonlyMap<string, Produc
   return producto ? <IlustracionProducto producto={producto} alto={alto} decorativa /> : <View style={{ height: alto }} />;
 }
 
-// Escena 1: la tienda. Arco salvia, flor Lottie y productos flotando a distintas profundidades.
+// Escena 1: la tienda. Halo de agua detrás de la fotografía grupal de productos, con profundidad al deslizar.
 export function EscenaTienda(props: PropsEscena) {
-  const { ancho, alto, productos } = props;
-  const anchoArco = Math.min(ancho * 0.7, 340);
+  const { ancho, alto } = props;
+  const anchoFoto = Math.min(ancho - espacios.xl * 2, 480);
+  const altoFoto = Math.min(anchoFoto / 1.5, alto * 0.72);
+  const diametroAgua = Math.min(alto * 0.98, ancho * 0.92);
   return (
     <View style={[estilos.escena, { width: ancho, height: alto }]}>
-      <Capa {...props} factor={0.08} estilo={[estilos.arco, { width: anchoArco, height: alto * 0.9, borderTopLeftRadius: anchoArco / 2, borderTopRightRadius: anchoArco / 2 }]}>
-        <View style={estilos.flor}>
-          <AnimacionFlor tamano={anchoArco * 0.62} activo={props.activa} />
-        </View>
-      </Capa>
-      <Capa {...props} factor={0.18} estilo={[estilos.absoluto, { left: ancho / 2 - anchoArco * 0.62, bottom: alto * 0.04 }]}>
-        <Flotante activo={props.activa} giro={-9} duracion={3400}>
-          <Envase productos={productos} id="producto-4" alto={alto * 0.42} />
+      <Capa {...props} factor={0.06} estilo={[estilos.agua, { width: diametroAgua, height: diametroAgua, borderRadius: diametroAgua / 2, top: 0 }]}>
+        <Flotante activo={props.activa} amplitud={6} giro={4} duracion={5200}>
+          <Image source={imagenesInicio.agua} contentFit="cover" style={{ width: diametroAgua, height: diametroAgua }} accessible={false} />
         </Flotante>
       </Capa>
-      <Capa {...props} factor={0.32} estilo={[estilos.absoluto, { left: ancho / 2 - alto * 0.17, bottom: 0 }]}>
-        <Flotante activo={props.activa} giro={0} amplitud={5} duracion={4200} retraso={300}>
-          <Envase productos={productos} id="producto-8" alto={alto * 0.32} />
-        </Flotante>
+      <Capa {...props} factor={0.2} estilo={[estilos.fotoGrupal, sombras.flotante, { width: anchoFoto, height: altoFoto, marginBottom: alto * 0.02 }]}>
+        <Image
+          source={imagenesInicio.productos}
+          contentFit="cover"
+          transition={400}
+          style={StyleSheet.absoluteFill}
+          accessibilityLabel="Fotografía grupal de productos de skincare"
+        />
       </Capa>
-      <Capa {...props} factor={0.46} estilo={[estilos.absoluto, { right: ancho / 2 - anchoArco * 0.62, bottom: alto * 0.08 }]}>
-        <Flotante activo={props.activa} giro={8} duracion={3800} retraso={600}>
-          <Envase productos={productos} id="producto-10" alto={alto * 0.46} />
-        </Flotante>
-      </Capa>
-      <Capa {...props} factor={0.6} estilo={[estilos.absoluto, { left: ancho * 0.08, top: alto * 0.12 }]}>
+      <Capa {...props} factor={0.6} estilo={[estilos.absoluto, { left: ancho * 0.06, top: alto * 0.08 }]}>
         <Flotante activo={props.activa} giro={-10} amplitud={4}>
           <Sticker texto="K-beauty" tono="petalo" />
         </Flotante>
       </Capa>
-      <Capa {...props} factor={0.7} estilo={[estilos.absoluto, { right: ancho * 0.06, top: alto * 0.42 }]}>
+      <Capa {...props} factor={0.7} estilo={[estilos.absoluto, { right: ancho * 0.05, top: alto * 0.2 }]}>
         <Flotante activo={props.activa} giro={9} amplitud={5} retraso={500}>
-          <Sticker texto="glass skin" tono="melocoton" italica />
+          <Sticker texto="glass skin" tono="profundo" italica />
         </Flotante>
       </Capa>
-      <Destello tamano={22} estilo={[estilos.absoluto, { right: ancho * 0.18, top: alto * 0.08 }]} />
-      <Destello tamano={12} color={colores.rosaProfundo} estilo={[estilos.absoluto, { left: ancho * 0.16, top: alto * 0.5 }]} />
+      <Destello tamano={22} color={colores.moradoClaro} estilo={[estilos.absoluto, { right: ancho * 0.2, top: alto * 0.04 }]} />
+      <Destello tamano={12} color={colores.morado} estilo={[estilos.absoluto, { left: ancho * 0.14, top: alto * 0.34 }]} />
     </View>
   );
 }
@@ -153,7 +150,7 @@ export function EscenaConsulta(props: PropsEscena) {
         </Aparicion>
         <Aparicion {...props} orden={3}>
           <View style={[estilos.burbuja, estilos.burbujaVendedor]}>
-            <Texto variante="secundario" color={colores.crema}>Sí. Tiene centella y no lleva fragancia 🌿</Texto>
+            <Texto variante="secundario" color={colores.blanco}>Sí. Tiene centella y no lleva fragancia 🌿</Texto>
           </View>
         </Aparicion>
         <Aparicion {...props} orden={5}>
@@ -173,14 +170,14 @@ export function EscenaConsulta(props: PropsEscena) {
 const estilos = StyleSheet.create({
   escena: { alignItems: 'center', justifyContent: 'flex-end' },
   absoluto: { position: 'absolute' },
-  arco: { backgroundColor: colores.salvia, alignItems: 'center', overflow: 'hidden' },
-  flor: { marginTop: '8%' },
+  agua: { position: 'absolute', alignSelf: 'center', overflow: 'hidden', opacity: 0.7, borderWidth: 6, borderColor: colores.tarjeta },
+  fotoGrupal: { borderRadius: radios.xl, overflow: 'hidden', backgroundColor: colores.lavanda, borderWidth: 4, borderColor: colores.tarjeta },
   orbita: {
     position: 'absolute',
     alignSelf: 'center',
     top: '-8%',
     borderWidth: 1.5,
-    borderColor: colores.verdeProfundo,
+    borderColor: colores.morado,
     borderStyle: 'dashed',
     opacity: 0.25,
   },
@@ -211,8 +208,8 @@ const estilos = StyleSheet.create({
   tarjetaProducto: { position: 'absolute', left: espacios.lg, bottom: espacios.lg },
   burbujas: { position: 'absolute', gap: espacios.sm, alignItems: 'flex-end' },
   burbuja: { paddingHorizontal: espacios.md, paddingVertical: espacios.sm, borderRadius: radios.md, maxWidth: '100%' },
-  burbujaCliente: { backgroundColor: colores.blanco, borderBottomRightRadius: 6 },
-  burbujaVendedor: { backgroundColor: colores.verdeProfundo, borderBottomLeftRadius: 6, alignSelf: 'flex-start' },
+  burbujaCliente: { backgroundColor: colores.rosaPastel, borderBottomRightRadius: 6 },
+  burbujaVendedor: { backgroundColor: colores.morado, borderBottomLeftRadius: 6, alignSelf: 'flex-start' },
   escribiendo: { flexDirection: 'row', gap: 5, alignItems: 'center', paddingVertical: espacios.md },
-  punto: { width: 7, height: 7, borderRadius: 4, backgroundColor: colores.verdeProfundo },
+  punto: { width: 7, height: 7, borderRadius: 4, backgroundColor: colores.morado },
 });

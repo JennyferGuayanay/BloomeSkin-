@@ -1,5 +1,19 @@
 # Progreso de Bloomé Skin
 
+## Rediseño visual lavanda y morado, 1 de diciembre de 2026 (Claude Code)
+
+- Nueva paleta en `colores.ts` y `global.css`: fondo `#F8F2FA`, lavanda `#EEDFF3`, rosa `#F7E3EC`, morado `#9945AD` y `#BE65CF`, texto ciruela `#291333` y tarjetas `#FFF9FD`. Se conservaron los nombres históricos de los tokens (`verdeProfundo` es ahora el ciruela del texto) para no tocar todas las pantallas.
+- `Degradado` (`degradado.tsx` y `.web.tsx`) usa `experimental_backgroundImage` en nativo y CSS en web, sin dependencias nuevas. Se aplica al botón primario, a los mensajes enviados, al fondo de la introducción y al banner del catálogo.
+- `apariencia-producto.ts` relaciona `producto-1` … `producto-12` con sus fotografías de `assets/images/productos` y expone `imagenesInicio`. `IlustracionProducto` acepta `ancho` y `cubrir` para mostrar las fotos a sangre.
+- Rediseño de introducción (foto grupal y halo de agua), catálogo en dos columnas con fotos, detalle con foto protagonista, secciones desplegables (beneficios, ingredientes y modo de uso) y selector de cantidad, carrito con miniaturas y resumen lavanda, y chat con burbujas en degradado. Login, registro, cuestionario, favoritos, perfil y vendedor heredan la paleta.
+- Sin cambios en dominio, contratos, casos de uso, Supabase, Appwrite, Realtime ni catálogo.
+
+| Verificación | Resultado |
+| --- | --- |
+| TypeScript y ESLint | Correctos |
+| Jest | 45 pruebas correctas, 1 suite remota omitida |
+| Exportación web y Android | Correcta. Las 12 fotografías de producto y las 2 de inicio están en ambos paquetes |
+
 ## Migración del chat a Appwrite Realtime, 1 de diciembre de 2026
 
 - La composición elige `appwrite` o `supabase` con `EXPO_PUBLIC_PROVEEDOR_CHAT`. Se conserva Supabase Auth y el resto de la tienda. La interfaz, el dominio, los contratos de producción, los casos de uso y la cola offline permanecen intactos.

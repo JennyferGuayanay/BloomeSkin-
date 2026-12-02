@@ -134,7 +134,7 @@ function Formulario({ inicial, vendedorId }: { inicial: Inicial; vendedorId: str
       {/* Vista previa de la foto y los datos del borrador. */}
       <formulario.Subscribe selector={(estado) => [estado.values.nombre, estado.values.marca, estado.values.precio] as const}>
         {([nombre, marca, precio]) => (
-          <View style={[estilos.vista, { backgroundColor: categorias[categoria].fondo }]}>
+          <View style={[estilos.vista, { backgroundColor: colores.blanco }]}>
             <IlustracionProducto
               alto={150}
               producto={{ id, nombre: nombre || 'Nuevo producto', marca: marca || 'Marca', vendedorId, categoria,

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { type PropsWithChildren, useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   FadeIn,
   interpolate,
@@ -15,7 +15,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colores } from '@/compartido/diseno/colores';
 import { anchoMaximo, espacios, radios, sombras } from '@/compartido/diseno/tokens';
 import { Boton, BotonIcono } from '@/compartido/presentacion/boton';
-import { Destello, Flotante, Sticker } from '@/compartido/presentacion/decoracion';
+import { SelectorCantidad } from '@/compartido/presentacion/controles-formulario';
+import { Destello, Sticker } from '@/compartido/presentacion/decoracion';
 import { hapticos } from '@/compartido/presentacion/hapticos';
 import { Icono } from '@/compartido/presentacion/icono';
 import { useEntrada } from '@/compartido/presentacion/movimiento';
@@ -30,6 +31,40 @@ import { categorias, etiquetasPiel } from './apariencia-producto';
 import { BotonFavorito } from './boton-favorito';
 import { IlustracionProducto } from './ilustracion-producto';
 
+// Sección desplegable de la ficha. El contenido entra con opacidad, sin animar la altura.
+function Seccion({ titulo, icono, abiertaInicial = false, children }: PropsWithChildren<{
+  titulo: string;
+  icono: Parameters<typeof Icono>[0]['nombre'];
+  abiertaInicial?: boolean;
+}>) {
+  const [abierta, cambiarAbierta] = useState(abiertaInicial);
+  return (
+    <View style={estilos.seccion}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: abierta }}
+        aria-expanded={abierta}
+        accessibilityLabel={titulo}
+        onPress={() => {
+          hapticos.seleccion();
+          cambiarAbierta((valor) => !valor);
+        }}
+        style={estilos.seccionCabecera}>
+        <View style={estilos.seccionIcono}>
+          <Icono nombre={icono} tamano={18} color={colores.morado} />
+        </View>
+        <Texto variante="cuerpoEnfasis" estilo={estilos.flex}>{titulo}</Texto>
+        <Icono nombre={abierta ? 'menos' : 'mas'} tamano={20} color={colores.morado} />
+      </Pressable>
+      {abierta && (
+        <Animated.View entering={FadeIn.duration(220)} style={estilos.seccionCuerpo}>
+          {children}
+        </Animated.View>
+      )}
+    </View>
+  );
+}
+
 export function DetalleProducto() {
   const { productoId } = useLocalSearchParams<{ productoId: string }>();
   const { catalogo, chat } = useDependencias();
@@ -39,9 +74,9 @@ export function DetalleProducto() {
   const { top, bottom } = useSafeAreaInsets();
   const { height, width } = useWindowDimensions();
   const reducido = useReducedMotion();
-  const enFoco = useIsFocused();
   const entrada = useEntrada();
   const [anadido, cambiarAnadido] = useState(false);
+  const [cantidad, cambiarCantidad] = useState(1);
   const temporizador = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const clienteId = sesion?.rol === 'cliente' ? sesion.id : '';
@@ -64,10 +99,15 @@ export function DetalleProducto() {
   });
 
   const agregar = useMutation({
-    mutationFn: () => carrito.agregar(productoId),
+    mutationFn: async () => {
+      const previa = carrito.cantidadDe(productoId);
+      await carrito.agregar(productoId);
+      if (cantidad > 1) await carrito.cambiarCantidad(productoId, previa + cantidad);
+    },
     onSuccess: () => {
       hapticos.exito();
       cambiarAnadido(true);
+      cambiarCantidad(1);
       clearTimeout(temporizador.current);
       temporizador.current = setTimeout(() => cambiarAnadido(false), 1800);
     },
@@ -94,7 +134,7 @@ export function DetalleProducto() {
   const estiloEnvase = useAnimatedStyle(() => {
     if (reducido) return {};
     const y = desplazamiento.get();
-    return { opacity: interpolate(y, [0, altoHeroe * 0.7], [1, 0], 'clamp') };
+    return { opacity: interpolate(y, [0, altoHeroe * 0.8], [1, 0.2], 'clamp') };
   });
 
   // Fondo de la barra superior: aparece cuando la ficha llega a los botones flotantes.
@@ -137,17 +177,12 @@ export function DetalleProducto() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: bottom + 120 }}>
         {/* Imagen protagonista */}
-        <Animated.View style={[estilos.heroe, { height: altoHeroe + top, backgroundColor: categoria.fondo }, estiloHeroe]}>
-          <View style={[estilos.circulo, { width: width * 0.95 }]} />
-          <Animated.View style={[estilos.envase, estiloEnvase]}>
-            <Flotante amplitud={8} duracion={3600} activo={enFoco}>
-              <IlustracionProducto producto={producto} alto={altoHeroe * 0.66} />
-            </Flotante>
+        <Animated.View style={[estilos.heroe, { height: altoHeroe + top }, estiloHeroe]}>
+          <Animated.View style={[StyleSheet.absoluteFill, estiloEnvase]}>
+            <IlustracionProducto producto={producto} alto={altoHeroe + top} ancho={Math.min(width, 900)} cubrir />
           </Animated.View>
-          <Sticker texto={categoria.paso} tono="crema" giro={-8} estilo={[estilos.stickerPaso, { top: top + 84 }]} />
           {ficha.data && <Sticker texto={ficha.data.contenido} tono="profundo" giro={6} estilo={estilos.stickerContenido} />}
-          <Destello tamano={20} estilo={[estilos.destelloA, { top: top + 140 }]} />
-          <Destello tamano={12} color={colores.rosaProfundo} estilo={estilos.destelloB} />
+          <Destello tamano={16} color={colores.moradoClaro} estilo={[estilos.destelloA, { top: top + 96 }]} />
         </Animated.View>
 
         {/* Ficha */}
@@ -157,18 +192,10 @@ export function DetalleProducto() {
               <Texto variante="etiqueta" color={colores.textoSuave}>{producto.marca}</Texto>
               <Texto variante="titulo1">{producto.nombre}</Texto>
               <View style={estilos.precio}>
-                <Texto variante="titulo2">{formatearPrecio(producto.precioCentavos)}</Texto>
-                <Chip etiqueta={categoria.etiqueta} icono={categoria.icono} fondo={categoria.fondo} />
+                <Texto variante="titulo2" color={colores.morado}>{formatearPrecio(producto.precioCentavos)}</Texto>
+                <Chip etiqueta={categoria.etiqueta} icono={categoria.icono} fondo={colores.lavanda} color={colores.morado} />
               </View>
-            </Animated.View>
-
-            <Animated.View entering={entrada(1)} style={estilos.bloque}>
-              <Texto variante="etiqueta" color={colores.textoSuave}>Ideal para</Texto>
-              <View style={estilos.fila}>
-                {producto.tiposPiel.map((tipo) => (
-                  <Chip key={tipo} etiqueta={etiquetasPiel[tipo]} icono="gota" fondo={colores.salviaClara} />
-                ))}
-              </View>
+              {ficha.data && <Texto variante="cuerpo" color={colores.textoSuave} estilo={estilos.descripcion}>{ficha.data.descripcion}</Texto>}
             </Animated.View>
 
             {ficha.isPending && (
@@ -183,35 +210,40 @@ export function DetalleProducto() {
             )}
             {ficha.data && (
               <>
-                <Animated.View entering={entrada(2)} style={estilos.bloque}>
-                  <Texto variante="etiqueta" color={colores.textoSuave}>Sobre el producto</Texto>
-                  <Texto variante="cuerpo">{ficha.data.descripcion}</Texto>
-                </Animated.View>
-
-                <Animated.View entering={entrada(3)} style={estilos.bloque}>
-                  <Texto variante="etiqueta" color={colores.textoSuave}>Ingredientes clave</Texto>
-                  <View style={estilos.ingredientes}>
-                    {ficha.data.ingredientes.map((ingrediente, indice) => (
-                      <Animated.View key={ingrediente} entering={entrada(indice, 260)} style={estilos.ingrediente}>
-                        <View style={estilos.ingredienteIcono}>
-                          <Icono nombre="hoja" tamano={16} />
-                        </View>
+                <Animated.View entering={entrada(2)} style={estilos.secciones}>
+                  <Seccion titulo="Beneficios" icono="destellos" abiertaInicial>
+                    <Texto variante="secundario" color={colores.textoSuave}>
+                      {categoria.etiqueta} · {categoria.paso} de tu rutina · {ficha.data.contenido}
+                    </Texto>
+                    <View style={estilos.fila}>
+                      {producto.tiposPiel.map((tipo) => (
+                        <Chip key={tipo} etiqueta={etiquetasPiel[tipo]} icono="gota" fondo={colores.petalo} color={colores.morado} />
+                      ))}
+                    </View>
+                  </Seccion>
+                  <Seccion titulo="Ingredientes" icono="hoja">
+                    {ficha.data.ingredientes.map((ingrediente) => (
+                      <View key={ingrediente} style={estilos.ingrediente}>
+                        <View style={estilos.vineta} />
                         <Texto variante="secundario" estilo={estilos.flex}>{ingrediente}</Texto>
-                      </Animated.View>
+                      </View>
                     ))}
-                  </View>
+                  </Seccion>
+                  <Seccion titulo="Modo de uso" icono="gota">
+                    <Texto variante="secundario" color={colores.textoSuave}>{ficha.data.modoUso}</Texto>
+                  </Seccion>
                 </Animated.View>
 
-                <Animated.View entering={entrada(4)} style={estilos.modoUso}>
-                  <Texto variante="titulo3">Cómo usarlo</Texto>
-                  <Texto variante="secundario">{ficha.data.modoUso}</Texto>
+                <Animated.View entering={entrada(3)} style={estilos.cantidadFila}>
+                  <Texto variante="cuerpoEnfasis">Cantidad</Texto>
+                  <SelectorCantidad cantidad={cantidad} alCambiar={cambiarCantidad} nombre={producto.nombre} maximo={20} />
                 </Animated.View>
               </>
             )}
 
             <Animated.View entering={entrada(5)} style={estilos.consulta}>
               <View style={estilos.consultaIcono}>
-                <Icono nombre="tienda" />
+                <Icono nombre="tienda" color={colores.morado} />
               </View>
               <View style={estilos.flex}>
                 <Texto variante="cuerpoEnfasis">¿Dudas sobre tu tipo de piel?</Texto>
@@ -257,7 +289,7 @@ export function DetalleProducto() {
           alPresionar={() => clienteId && consultar.mutate()}
         />
         <Boton
-          etiqueta={anadido ? `Añadido${enCarrito > 1 ? ` (${enCarrito})` : ''}` : `Añadir · ${formatearPrecio(producto.precioCentavos)}`}
+          etiqueta={anadido ? `Añadido${enCarrito > 1 ? ` (${enCarrito})` : ''}` : `Agregar al carrito · ${formatearPrecio(producto.precioCentavos * cantidad)}`}
           icono={anadido ? 'check' : 'bolsa'}
           variante="primario"
           cargando={agregar.isPending}
@@ -273,13 +305,17 @@ export function DetalleProducto() {
 const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: colores.crema },
   flex: { flex: 1 },
-  heroe: { alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' },
-  circulo: { position: 'absolute', bottom: '-18%', aspectRatio: 1, borderRadius: 9999, backgroundColor: '#FFFFFF', opacity: 0.5 },
-  envase: { paddingBottom: espacios.xxxl + espacios.md },
-  stickerPaso: { position: 'absolute', left: espacios.xl },
+  heroe: { alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden', backgroundColor: colores.blanco },
   stickerContenido: { position: 'absolute', right: espacios.xl, bottom: espacios.xxxl * 2 },
-  destelloA: { position: 'absolute', right: '22%' },
-  destelloB: { position: 'absolute', left: '18%', bottom: '30%' },
+  destelloA: { position: 'absolute', right: '18%' },
+  descripcion: { marginTop: espacios.xs },
+  secciones: { gap: espacios.sm },
+  seccion: { borderRadius: radios.lg, backgroundColor: colores.tarjeta, borderWidth: 1, borderColor: colores.borde, overflow: 'hidden' },
+  seccionCabecera: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: espacios.sm, paddingHorizontal: espacios.md },
+  seccionIcono: { width: 34, height: 34, borderRadius: 17, backgroundColor: colores.lavanda, alignItems: 'center', justifyContent: 'center' },
+  seccionCuerpo: { paddingHorizontal: espacios.md, paddingBottom: espacios.md, gap: espacios.sm },
+  vineta: { width: 6, height: 6, borderRadius: 3, backgroundColor: colores.moradoClaro },
+  cantidadFila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   hoja: {
     marginTop: -radios.xl,
     borderTopLeftRadius: radios.xl,
@@ -291,24 +327,7 @@ const estilos = StyleSheet.create({
   bloque: { gap: espacios.xs },
   precio: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: espacios.xxs },
   fila: { flexDirection: 'row', flexWrap: 'wrap', gap: espacios.xs, alignItems: 'center' },
-  ingredientes: { gap: espacios.xs },
-  ingrediente: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espacios.sm,
-    paddingVertical: espacios.xs,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colores.borde,
-  },
-  ingredienteIcono: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: colores.salviaClara,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  modoUso: { backgroundColor: colores.petalo, borderRadius: radios.lg, padding: espacios.lg, gap: espacios.xs },
+  ingrediente: { flexDirection: 'row', alignItems: 'center', gap: espacios.sm },
   consulta: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -317,13 +336,13 @@ const estilos = StyleSheet.create({
     borderRadius: radios.lg,
     borderWidth: 1,
     borderColor: colores.borde,
-    backgroundColor: colores.blanco,
+    backgroundColor: colores.tarjeta,
   },
   consultaIcono: {
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: colores.melocoton,
+    backgroundColor: colores.lavanda,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -346,7 +365,7 @@ const estilos = StyleSheet.create({
     gap: espacios.sm,
     paddingTop: espacios.md,
     paddingHorizontal: espacios.lg,
-    backgroundColor: colores.crema,
+    backgroundColor: colores.tarjeta,
     borderTopLeftRadius: radios.lg,
     borderTopRightRadius: radios.lg,
   },

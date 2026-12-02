@@ -17,7 +17,7 @@ export function ChipOpcion({ etiqueta, icono, activo, alPresionar, multiple = fa
   multiple?: boolean;
 }) {
   const presion = useEscalaPresion(0.95);
-  const color = activo ? colores.crema : colores.verdeProfundo;
+  const color = activo ? colores.blanco : colores.verdeProfundo;
   return (
     <Animated.View style={presion.estilo}>
       <Pressable
@@ -35,7 +35,7 @@ export function ChipOpcion({ etiqueta, icono, activo, alPresionar, multiple = fa
         <Animated.View
           style={[
             estilos.chip,
-            { backgroundColor: activo ? colores.verdeProfundo : colores.blanco, borderColor: activo ? colores.verdeProfundo : colores.borde },
+            { backgroundColor: activo ? colores.morado : colores.tarjeta, borderColor: activo ? colores.morado : colores.borde },
             { transitionProperty: ['backgroundColor', 'borderColor'], transitionDuration: movimiento.cambioEstado, transitionTimingFunction: movimiento.salidaCss },
           ]}>
           {activo && multiple ? <Icono nombre="check" tamano={16} color={color} /> : icono && <Icono nombre={icono} tamano={16} color={color} />}
@@ -66,7 +66,7 @@ export function Interruptor({ activo, alCambiar, etiqueta, deshabilitado = false
         alCambiar(!activo);
       }}
       style={[estilos.interruptorToque, deshabilitado && { opacity: 0.45 }]}>
-      <Animated.View style={[estilos.pista, { backgroundColor: activo ? colores.verdeProfundo : colores.borde }, { transitionProperty: ['backgroundColor', 'borderColor'], transitionDuration: movimiento.cambioEstado, transitionTimingFunction: movimiento.salidaCss }]}>
+      <Animated.View style={[estilos.pista, { backgroundColor: activo ? colores.morado : colores.borde }, { transitionProperty: ['backgroundColor', 'borderColor'], transitionDuration: movimiento.cambioEstado, transitionTimingFunction: movimiento.salidaCss }]}>
         <Animated.View
           style={[
             estilos.perilla,
@@ -105,7 +105,7 @@ function BotonPaso({ icono, etiqueta, alPresionar, deshabilitado }: {
         onPressIn={presion.alPresionar}
         onPressOut={presion.alSoltar}
         style={[estilos.paso, deshabilitado && { opacity: 0.35 }]}>
-        <Icono nombre={icono} tamano={18} />
+        <Icono nombre={icono} tamano={18} color={colores.morado} />
       </Pressable>
     </Animated.View>
   );

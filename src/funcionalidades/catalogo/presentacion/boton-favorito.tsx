@@ -64,7 +64,7 @@ export function BotonFavorito({ productoId, nombre, tamano = 40 }: { productoId:
         style={[estilos.anillo, { width: tamano, height: tamano, borderRadius: tamano / 2 }, estiloAnillo]}
       />
       <Animated.View style={estiloCorazon}>
-        {activo ? <CorazonRelleno tamano={tamano * 0.46} color={colores.rosaProfundo} /> : <Icono nombre="corazon" tamano={tamano * 0.5} />}
+        {activo ? <CorazonRelleno tamano={tamano * 0.46} color={colores.rosaProfundo} /> : <Icono nombre="corazon" tamano={tamano * 0.5} color={colores.morado} />}
       </Animated.View>
     </Pressable>
   );

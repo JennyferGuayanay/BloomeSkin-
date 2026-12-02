@@ -18,14 +18,13 @@ import { Texto } from '@/compartido/presentacion/texto';
 import { useDependencias, useSesion } from '@/composicion/proveedores';
 import { useCarrito } from '@/funcionalidades/compras/presentacion/carrito';
 import type { Producto } from '../dominio/producto';
-import { categorias, etiquetasPiel } from './apariencia-producto';
+import { etiquetasPiel } from './apariencia-producto';
 import { IlustracionProducto } from './ilustracion-producto';
 
 function FilaFavorito({ producto, alQuitar, quitando }: { producto: Producto; alQuitar: () => void; quitando: boolean }) {
   const presion = useEscalaPresion(0.98);
   const carrito = useCarrito();
   const agregar = useMutation({ mutationFn: () => carrito.agregar(producto.id), onSuccess: hapticos.exito, onError: hapticos.error });
-  const categoria = categorias[producto.categoria];
   return (
     <Animated.View style={[estilos.fila, presion.estilo]}>
       <Pressable
@@ -36,7 +35,7 @@ function FilaFavorito({ producto, alQuitar, quitando }: { producto: Producto; al
         onPressIn={presion.alPresionar}
         onPressOut={presion.alSoltar}
         style={estilos.filaToque}>
-        <View style={[estilos.miniatura, { backgroundColor: categoria.fondo }]}>
+        <View style={[estilos.miniatura, { backgroundColor: colores.blanco }]}>
           <IlustracionProducto producto={producto} alto={84} />
         </View>
         <View style={estilos.filaTexto}>
@@ -45,7 +44,7 @@ function FilaFavorito({ producto, alQuitar, quitando }: { producto: Producto; al
           <Texto variante="pequeno" color={colores.textoSuave} numberOfLines={1}>
             {producto.tiposPiel.map((tipo) => etiquetasPiel[tipo].replace('Piel ', '')).join(' · ')}
           </Texto>
-          <Texto variante="titulo3">{formatearPrecio(producto.precioCentavos)}</Texto>
+          <Texto variante="titulo3" color={colores.morado}>{formatearPrecio(producto.precioCentavos)}</Texto>
         </View>
       </Pressable>
       <View style={estilos.filaAcciones}>
@@ -53,7 +52,7 @@ function FilaFavorito({ producto, alQuitar, quitando }: { producto: Producto; al
         <BotonIcono
           icono={agregar.isSuccess ? 'check' : 'bolsa'}
           etiqueta={`Añadir ${producto.nombre} al carrito`}
-          fondo={colores.verdeProfundo}
+          fondo={colores.morado}
           color={colores.crema}
           alPresionar={() => agregar.mutate()}
         />
@@ -143,7 +142,7 @@ const estilos = StyleSheet.create({
   filaTexto: { flex: 1, gap: 2 },
   marca: { fontSize: 10 },
   filaAcciones: { gap: espacios.xs },
-  velo: { ...StyleSheet.absoluteFill, borderRadius: radios.lg, backgroundColor: 'rgba(255,249,242,0.6)' },
+  velo: { ...StyleSheet.absoluteFill, borderRadius: radios.lg, backgroundColor: 'rgba(248,242,250,0.6)' },
   vacio: { alignItems: 'center', gap: espacios.sm, paddingVertical: espacios.xl },
   centrado: { textAlign: 'center' },
 });

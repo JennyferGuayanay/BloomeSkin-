@@ -100,7 +100,7 @@ const estilos = StyleSheet.create({
   pie: {
     paddingTop: espacios.md,
     paddingHorizontal: espacios.lg,
-    backgroundColor: colores.crema,
+    backgroundColor: colores.tarjeta,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colores.borde,
     gap: espacios.sm,

@@ -19,7 +19,6 @@ import { BarraSuperior } from '@/compartido/presentacion/pantalla';
 import { Aviso, EstadoError, Esqueleto } from '@/compartido/presentacion/superficies';
 import { Texto } from '@/compartido/presentacion/texto';
 import { useDependencias, useSesion } from '@/composicion/proveedores';
-import { categorias } from '@/funcionalidades/catalogo/presentacion/apariencia-producto';
 import { IlustracionProducto } from '@/funcionalidades/catalogo/presentacion/ilustracion-producto';
 import type { ResumenConversacion } from '../aplicacion/resumir-conversaciones';
 import { AvisoConexion } from './componentes-chat';
@@ -51,7 +50,7 @@ function FilaConversacion({ resumen, participanteId }: { resumen: ResumenConvers
         style={[estilos.fila, conNoLeidos && estilos.filaNoLeida]}>
         {/* Fotografía del producto con la inicial de la otra persona superpuesta. */}
         <View>
-          <View style={[estilos.foto, producto ? { backgroundColor: categorias[producto.categoria].fondo } : estilos.fotoSinProducto]}>
+          <View style={[estilos.foto, producto ? { backgroundColor: colores.blanco } : estilos.fotoSinProducto]}>
             {producto ? <IlustracionProducto producto={producto} alto={58} /> : <Icono nombre="chat" color={colores.textoSuave} />}
           </View>
           <View style={estilos.avatar}><Avatar nombre={contraparte.nombre} tamano={28} /></View>
@@ -158,7 +157,7 @@ export function BandejaConversaciones() {
               value={busqueda}
               onChangeText={cambiarBusqueda}
               style={estilos.entrada}
-              cursorColor={colores.verdeProfundo}
+              cursorColor={colores.morado}
             />
           </View>
         )}
@@ -215,7 +214,7 @@ const estilos = StyleSheet.create({
   },
   entrada: { flex: 1, minHeight: objetivoTactil, fontFamily: tipografias.texto, fontSize: 15, color: colores.verdeProfundo },
   fila: { flexDirection: 'row', alignItems: 'center', gap: espacios.md, padding: espacios.sm, borderRadius: radios.lg, backgroundColor: colores.blanco },
-  filaNoLeida: { backgroundColor: '#FFF4F7', borderWidth: 1, borderColor: colores.petalo },
+  filaNoLeida: { backgroundColor: '#FFF9FD', borderWidth: 1, borderColor: colores.petalo },
   foto: { width: 60, height: 68, borderRadius: radios.md, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' },
   fotoSinProducto: { backgroundColor: colores.cremaProfunda, justifyContent: 'center' },
   avatar: { position: 'absolute', right: -6, bottom: -6, borderRadius: 16, borderWidth: 2, borderColor: colores.blanco },

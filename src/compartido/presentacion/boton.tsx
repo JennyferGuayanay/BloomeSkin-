@@ -3,6 +3,7 @@ import Animated from 'react-native-reanimated';
 
 import { colores } from '@/compartido/diseno/colores';
 import { espacios, objetivoTactil, radios } from '@/compartido/diseno/tokens';
+import { Degradado } from './degradado';
 import { Icono, type NombreIcono } from './icono';
 import { useEscalaPresion } from './movimiento';
 import { Texto } from './texto';
@@ -10,11 +11,11 @@ import { Texto } from './texto';
 type Variante = 'primario' | 'secundario' | 'suave' | 'contorno' | 'fantasma';
 
 const apariencias: Record<Variante, { fondo: string; texto: string; borde?: string }> = {
-  primario: { fondo: colores.verdeProfundo, texto: colores.crema },
-  secundario: { fondo: colores.salvia, texto: colores.verdeProfundo },
-  suave: { fondo: colores.petalo, texto: colores.verdeProfundo },
-  contorno: { fondo: 'transparent', texto: colores.verdeProfundo, borde: colores.verdeProfundo },
-  fantasma: { fondo: 'transparent', texto: colores.verdeProfundo },
+  primario: { fondo: 'transparent', texto: colores.blanco },
+  secundario: { fondo: colores.lavanda, texto: colores.morado },
+  suave: { fondo: colores.petalo, texto: colores.morado },
+  contorno: { fondo: colores.tarjeta, texto: colores.morado, borde: colores.morado },
+  fantasma: { fondo: 'transparent', texto: colores.morado },
 };
 
 export function Boton({
@@ -61,10 +62,12 @@ export function Boton({
         style={[
           estilos.base,
           { backgroundColor: apariencia.fondo, minHeight: compacto ? objetivoTactil : 56 },
+          variante === 'primario' && estilos.sombraPrimaria,
           apariencia.borde ? { borderWidth: 1.5, borderColor: apariencia.borde } : null,
           variante === 'fantasma' && { paddingHorizontal: espacios.xs },
           inactivo && !cargando && estilos.inactivo,
         ]}>
+        {variante === 'primario' && <Degradado angulo={100} estilo={[StyleSheet.absoluteFill, estilos.relleno]} />}
         {cargando ? (
           <ActivityIndicator color={apariencia.texto} />
         ) : (
@@ -101,7 +104,7 @@ export function BotonIcono({ icono, etiqueta, alPresionar, fondo = colores.blanc
         <Icono nombre={icono} color={color} />
         {!!insignia && (
           <View style={estilos.insignia}>
-            <Texto variante="pequeno" color={colores.crema} estilo={estilos.textoInsignia}>{insignia}</Texto>
+            <Texto variante="pequeno" color={colores.blanco} estilo={estilos.textoInsignia}>{insignia}</Texto>
           </View>
         )}
       </Pressable>
@@ -117,6 +120,14 @@ const estilos = StyleSheet.create({
     justifyContent: 'center',
   },
   contenido: { flexDirection: 'row', alignItems: 'center', gap: espacios.xs },
+  relleno: { borderRadius: radios.pildora },
+  sombraPrimaria: {
+    shadowColor: colores.morado,
+    shadowOpacity: 0.28,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 4,
+  },
   inactivo: { opacity: 0.45 },
   icono: {
     width: objetivoTactil,
@@ -133,7 +144,7 @@ const estilos = StyleSheet.create({
     height: 18,
     borderRadius: 9,
     paddingHorizontal: 4,
-    backgroundColor: colores.verdeProfundo,
+    backgroundColor: colores.morado,
     borderWidth: 1.5,
     borderColor: colores.crema,
     alignItems: 'center',

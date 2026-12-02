@@ -23,7 +23,7 @@ const tema = {
   ...DefaultTheme,
   colors: {
     ...DefaultTheme.colors,
-    primary: colores.verdeProfundo,
+    primary: colores.morado,
     background: colores.crema,
     card: colores.crema,
     text: colores.verdeProfundo,

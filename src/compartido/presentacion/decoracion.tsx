@@ -45,7 +45,7 @@ const tonos: Record<TonoSticker, { fondo: string; texto: string }> = {
   petalo: { fondo: colores.petalo, texto: colores.verdeProfundo },
   salvia: { fondo: colores.salvia, texto: colores.verdeProfundo },
   melocoton: { fondo: colores.melocoton, texto: colores.verdeProfundo },
-  profundo: { fondo: colores.verdeProfundo, texto: colores.crema },
+  profundo: { fondo: colores.morado, texto: colores.blanco },
   crema: { fondo: colores.crema, texto: colores.verdeProfundo },
 };
 

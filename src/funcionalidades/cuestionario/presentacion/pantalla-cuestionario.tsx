@@ -52,8 +52,8 @@ function Opcion({ opcion, elegida, alElegir, letra }: { opcion: OpcionPregunta; 
           style={[
             estilos.opcion,
             {
-              backgroundColor: elegida ? colores.verdeProfundo : colores.blanco,
-              borderColor: elegida ? colores.verdeProfundo : colores.borde,
+              backgroundColor: elegida ? colores.morado : colores.tarjeta,
+              borderColor: elegida ? colores.morado : colores.borde,
               transitionProperty: ['backgroundColor', 'borderColor'],
               transitionDuration: movimiento.cambioEstado,
               transitionTimingFunction: movimiento.salidaCss,
@@ -62,7 +62,7 @@ function Opcion({ opcion, elegida, alElegir, letra }: { opcion: OpcionPregunta; 
           <View style={[estilos.letra, { backgroundColor: elegida ? colores.crema : colores.cremaProfunda }]}>
             {elegida ? <Icono nombre="check" tamano={16} /> : <Texto variante="pequeno">{letra}</Texto>}
           </View>
-          <Texto variante="cuerpo" color={elegida ? colores.crema : colores.verdeProfundo} estilo={estilos.flex}>{opcion.texto}</Texto>
+          <Texto variante="cuerpo" color={elegida ? colores.blanco : colores.verdeProfundo} estilo={estilos.flex}>{opcion.texto}</Texto>
         </Animated.View>
       </Pressable>
     </Animated.View>
@@ -334,7 +334,7 @@ const estilos = StyleSheet.create({
   progresoCabecera: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   subrayado: { textDecorationLine: 'underline' },
   pista: { height: 6, borderRadius: 3, backgroundColor: colores.borde, overflow: 'hidden' },
-  relleno: { flex: 1, borderRadius: 3, backgroundColor: colores.verdeProfundo, transformOrigin: 'left' },
+  relleno: { flex: 1, borderRadius: 3, backgroundColor: colores.morado, transformOrigin: 'left' },
   opciones: { gap: espacios.sm, marginTop: espacios.xs },
   opcion: {
     minHeight: 60,
@@ -350,13 +350,13 @@ const estilos = StyleSheet.create({
   anterior: { alignSelf: 'flex-start' },
   resultado: {
     borderRadius: radios.xl,
-    backgroundColor: colores.verdeProfundo,
+    backgroundColor: colores.morado,
     padding: espacios.xl,
     gap: espacios.sm,
     overflow: 'hidden',
   },
   fila: { flexDirection: 'row', flexWrap: 'wrap', gap: espacios.xs, marginTop: espacios.xs },
-  consejo: { flexDirection: 'row', gap: espacios.md, padding: espacios.lg, borderRadius: radios.lg, backgroundColor: colores.salviaClara },
+  consejo: { flexDirection: 'row', gap: espacios.md, padding: espacios.lg, borderRadius: radios.lg, backgroundColor: colores.lavanda },
   acciones: { flexDirection: 'row', gap: espacios.sm },
   tituloRecomendaciones: { marginTop: espacios.md },
   rejilla: { flexDirection: 'row', flexWrap: 'wrap', gap: espacios.md, rowGap: espacios.xl },

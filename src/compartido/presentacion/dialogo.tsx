@@ -53,7 +53,7 @@ export function DialogoConfirmacion({
 }
 
 const estilos = StyleSheet.create({
-  fondo: { flex: 1, backgroundColor: 'rgba(34,52,43,0.42)', alignItems: 'center', justifyContent: 'center', padding: espacios.xl },
+  fondo: { flex: 1, backgroundColor: 'rgba(41,19,51,0.42)', alignItems: 'center', justifyContent: 'center', padding: espacios.xl },
   tarjeta: {
     width: '100%',
     maxWidth: 400,

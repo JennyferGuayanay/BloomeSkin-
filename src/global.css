@@ -2,19 +2,22 @@
 @import 'uniwind';
 
 @theme {
-  --color-crema: #FFF9F2;
-  --color-salvia: #C5D9C2;
-  --color-petalo: #F4DCE5;
-  --color-verde-profundo: #354D40;
-  --color-melocoton: #F5D5BE;
-  --color-crema-profunda: #F6EDE1;
-  --color-salvia-clara: #E3EDE1;
-  --color-petalo-intenso: #E7B6C8;
-  --color-melocoton-intenso: #EDB894;
-  --color-verde-noche: #22342B;
-  --color-texto-suave: #5C7065;
-  --color-borde: #E6DCCD;
-  --color-error: #A8433F;
+  --color-crema: #F8F2FA;
+  --color-salvia: #EEDFF3;
+  --color-petalo: #F7E3EC;
+  --color-verde-profundo: #291333;
+  --color-melocoton: #F3DDF0;
+  --color-crema-profunda: #F1E6F6;
+  --color-salvia-clara: #F4EBF7;
+  --color-petalo-intenso: #E8BFD9;
+  --color-melocoton-intenso: #DDB4E6;
+  --color-verde-noche: #3A1A47;
+  --color-texto-suave: #6B5574;
+  --color-borde: #EADCF0;
+  --color-error: #B0384A;
+  --color-morado: #9945AD;
+  --color-morado-claro: #BE65CF;
+  --color-tarjeta: #FFF9FD;
   --font-titulo: 'PlayfairDisplay_600SemiBold';
   --font-titulo-italica: 'PlayfairDisplay_500Medium_Italic';
   --font-texto: 'DMSans_400Regular';

@@ -23,7 +23,7 @@ function Elemento({ etiqueta, icono, activo, alPresionar, insignia, accion = fal
   insignia?: number;
   accion?: boolean;
 }) {
-  const color = activo ? colores.verdeProfundo : colores.crema;
+  const color = activo ? colores.morado : colores.textoSuave;
   return (
     <Pressable
       accessibilityRole={accion ? 'button' : 'link'}
@@ -35,7 +35,7 @@ function Elemento({ etiqueta, icono, activo, alPresionar, insignia, accion = fal
         style={[
           estilos.pastilla,
           {
-            backgroundColor: activo ? colores.crema : 'rgba(255,249,242,0)',
+            backgroundColor: activo ? colores.lavanda : 'rgba(238,223,243,0)',
             transitionProperty: 'backgroundColor',
             transitionDuration: movimiento.cambioEstado,
             transitionTimingFunction: movimiento.salidaCss,
@@ -108,7 +108,9 @@ const estilos = StyleSheet.create({
     maxWidth: 480,
     height: 64,
     borderRadius: radios.pildora,
-    backgroundColor: colores.verdeProfundo,
+    backgroundColor: colores.tarjeta,
+    borderWidth: 1,
+    borderColor: colores.borde,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -130,6 +132,6 @@ const estilos = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: colores.melocoton,
+    backgroundColor: colores.moradoClaro,
   },
 });

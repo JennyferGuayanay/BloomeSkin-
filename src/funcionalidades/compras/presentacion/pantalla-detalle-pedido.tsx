@@ -15,7 +15,6 @@ import { PantallaSeccion } from '@/compartido/presentacion/pantalla';
 import { Aviso, Chip, EstadoError, EstadoVacio, Esqueleto } from '@/compartido/presentacion/superficies';
 import { Texto } from '@/compartido/presentacion/texto';
 import { useDependencias } from '@/composicion/proveedores';
-import { categorias } from '@/funcionalidades/catalogo/presentacion/apariencia-producto';
 import { IlustracionProducto } from '@/funcionalidades/catalogo/presentacion/ilustracion-producto';
 import { useCarrito } from './carrito';
 import { numeroPedido, usePedidos } from './pedidos-cliente';
@@ -82,7 +81,7 @@ export function PantallaDetallePedido() {
           const producto = productos.data?.find(({ id }) => id === linea.productoId);
           return (
             <View key={linea.productoId} style={[estilos.linea, indice > 0 && estilos.separada]}>
-              <View style={[estilos.miniatura, { backgroundColor: producto ? categorias[producto.categoria].fondo : colores.cremaProfunda }]}>
+              <View style={[estilos.miniatura, { backgroundColor: producto ? colores.blanco : colores.cremaProfunda }]}>
                 {producto ? <IlustracionProducto producto={producto} alto={56} /> : <Icono nombre="bolsa" color={colores.textoSuave} />}
               </View>
               <View style={estilos.flex}>

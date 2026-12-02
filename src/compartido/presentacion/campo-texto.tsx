@@ -20,7 +20,7 @@ type PropsCampo = Omit<TextInputProps, 'style' | 'secureTextEntry'> & {
 export function CampoTexto({ etiqueta, icono, error, ayuda, secreto = false, ref, onFocus, onBlur, ...resto }: PropsCampo) {
   const [enfocado, cambiarEnfoque] = useState(false);
   const [visible, cambiarVisible] = useState(false);
-  const colorBorde = error ? colores.error : enfocado ? colores.verdeProfundo : colores.borde;
+  const colorBorde = error ? colores.error : enfocado ? colores.morado : colores.borde;
 
   return (
     <View style={estilos.contenedor}>
@@ -30,7 +30,7 @@ export function CampoTexto({ etiqueta, icono, error, ayuda, secreto = false, ref
           estilos.campo,
           {
             borderColor: colorBorde,
-            backgroundColor: error ? colores.errorFondo : colores.blanco,
+            backgroundColor: error ? colores.errorFondo : colores.tarjeta,
             transitionProperty: ['borderColor', 'backgroundColor'],
             transitionDuration: movimiento.cambioEstado,
             transitionTimingFunction: movimiento.salidaCss,
@@ -42,8 +42,8 @@ export function CampoTexto({ etiqueta, icono, error, ayuda, secreto = false, ref
           accessibilityLabel={etiqueta}
           accessibilityHint={error ?? ayuda}
           placeholderTextColor={colores.textoTenue}
-          selectionColor={colores.verdeProfundo}
-          cursorColor={colores.verdeProfundo}
+          selectionColor={colores.morado}
+          cursorColor={colores.morado}
           secureTextEntry={secreto && !visible}
           style={estilos.entrada}
           onFocus={(evento) => {

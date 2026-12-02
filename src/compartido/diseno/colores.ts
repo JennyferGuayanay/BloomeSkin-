@@ -1,27 +1,38 @@
 // Valores del tema nativo. Los mismos colores están disponibles en global.css.
-// La paleta base es la identidad de marca. Los tonos derivados resuelven contraste,
-// estados y superficies sin introducir colores ajenos a la marca.
+// Identidad lavanda y rosa pastel con acciones en degradado morado.
+// Los nombres históricos se conservan para no tocar las pantallas que ya los consumen:
+// `verdeProfundo` es ahora el ciruela del texto principal y `crema` el fondo lavanda.
 export const colores = {
-  crema: '#FFF9F2',
-  salvia: '#C5D9C2',
-  petalo: '#F4DCE5',
-  verdeProfundo: '#354D40',
-  melocoton: '#F5D5BE',
+  crema: '#F8F2FA',
+  salvia: '#EEDFF3',
+  petalo: '#F7E3EC',
+  verdeProfundo: '#291333',
+  melocoton: '#F3DDF0',
+
+  // Acciones y selección.
+  morado: '#9945AD',
+  moradoClaro: '#BE65CF',
+  lavanda: '#EEDFF3',
+  rosaPastel: '#F7E3EC',
+  tarjeta: '#FFF9FD',
 
   // Derivados de la paleta base.
   blanco: '#FFFFFF',
-  cremaProfunda: '#F6EDE1',
-  salviaClara: '#E3EDE1',
-  petaloIntenso: '#E7B6C8',
-  rosaProfundo: '#B9587C',
-  melocotonIntenso: '#EDB894',
-  verdeNoche: '#22342B',
-  textoSuave: '#5C7065',
-  textoTenue: '#7E8F85',
-  borde: '#E6DCCD',
-  error: '#A8433F',
-  errorFondo: '#FBE9E6',
-  exito: '#3E6B4F',
+  cremaProfunda: '#F1E6F6',
+  salviaClara: '#F4EBF7',
+  petaloIntenso: '#E8BFD9',
+  rosaProfundo: '#9945AD',
+  melocotonIntenso: '#DDB4E6',
+  verdeNoche: '#3A1A47',
+  textoSuave: '#6B5574',
+  textoTenue: '#9A87A2',
+  borde: '#EADCF0',
+  error: '#B0384A',
+  errorFondo: '#FBE8EC',
+  exito: '#3E7B5A',
 } as const;
+
+// Degradado de los botones principales y mensajes enviados.
+export const degradadoPrincipal = [colores.morado, colores.moradoClaro] as const;
 
 export type Color = (typeof colores)[keyof typeof colores];

@@ -74,12 +74,12 @@ function BotonEnviar({ activo, alPresionar }: { activo: boolean; alPresionar: ()
           style={[
             estilos.enviar,
             {
-              backgroundColor: activo ? colores.verdeProfundo : colores.borde,
+              backgroundColor: activo ? colores.morado : colores.borde,
               transitionProperty: 'backgroundColor',
               transitionDuration: movimiento.cambioEstado,
             },
           ]}>
-          <Icono nombre="enviar" tamano={22} color={colores.crema} />
+          <Icono nombre="enviar" tamano={22} color={colores.blanco} />
         </Animated.View>
       </Pressable>
     </Animated.View>
@@ -267,7 +267,7 @@ export function PantallaConversacion() {
         {!!conversacion.errorCola && <Texto variante="pequeno" color={colores.error} estilo={estilos.errorSelector} accessibilityLiveRegion="polite">{conversacion.errorCola}</Texto>}
 
         <View style={[estilos.redactor, { paddingBottom: tecladoVisible ? espacios.sm : bottom + espacios.sm }]}>
-          <BotonIcono icono="imagen" etiqueta="Elegir una imagen" fondo={colores.cremaProfunda} alPresionar={() => void elegirImagen()} />
+          <BotonIcono icono="imagen" etiqueta="Elegir una imagen" fondo={colores.lavanda} alPresionar={() => void elegirImagen()} />
           <View style={estilos.campo}>
             <TextInput
               accessibilityLabel="Escribe un mensaje"
@@ -282,8 +282,8 @@ export function PantallaConversacion() {
               maxLength={1000}
               editable={mensajes.isSuccess}
               style={estilos.entrada}
-              cursorColor={colores.verdeProfundo}
-              selectionColor={colores.verdeProfundo}
+              cursorColor={colores.morado}
+              selectionColor={colores.morado}
             />
             <Pressable
               accessibilityRole="button"
@@ -334,7 +334,7 @@ const estilos = StyleSheet.create({
     minHeight: 36,
     paddingHorizontal: espacios.sm,
     borderRadius: radios.pildora,
-    backgroundColor: colores.melocoton,
+    backgroundColor: colores.lavanda,
   },
   cargando: { flex: 1, padding: espacios.lg, gap: espacios.md, justifyContent: 'flex-end' },
   historial: { flexGrow: 1, paddingHorizontal: espacios.lg, paddingVertical: espacios.md },
@@ -366,7 +366,7 @@ const estilos = StyleSheet.create({
     paddingTop: espacios.sm,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colores.borde,
-    backgroundColor: colores.crema,
+    backgroundColor: colores.tarjeta,
   },
   campo: {
     flex: 1,
@@ -375,7 +375,7 @@ const estilos = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end',
     borderRadius: 24,
-    backgroundColor: colores.blanco,
+    backgroundColor: colores.crema,
     borderWidth: 1,
     borderColor: colores.borde,
     paddingLeft: espacios.md,

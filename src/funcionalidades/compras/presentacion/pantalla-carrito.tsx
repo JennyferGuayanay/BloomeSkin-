@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeOutLeft } from 'react-native-reanimated';
 
 import { colores } from '@/compartido/diseno/colores';
-import { espacios, radios } from '@/compartido/diseno/tokens';
+import { espacios, radios, sombras } from '@/compartido/diseno/tokens';
 import { AnimacionFlor } from '@/compartido/presentacion/animacion-flor';
 import { Boton } from '@/compartido/presentacion/boton';
 import { clavesConsulta } from '@/compartido/presentacion/claves-consulta';
@@ -17,7 +17,6 @@ import { PantallaSeccion } from '@/compartido/presentacion/pantalla';
 import { Aviso, EstadoError, Esqueleto } from '@/compartido/presentacion/superficies';
 import { Texto } from '@/compartido/presentacion/texto';
 import { useDependencias } from '@/composicion/proveedores';
-import { categorias } from '@/funcionalidades/catalogo/presentacion/apariencia-producto';
 import { IlustracionProducto } from '@/funcionalidades/catalogo/presentacion/ilustracion-producto';
 import type { Producto } from '@/funcionalidades/catalogo/dominio/producto';
 import type { LineaCotizada } from '../dominio/carrito';
@@ -38,8 +37,8 @@ function LineaCarritoVista({ linea, producto, ocupado, alCambiar }: {
         accessibilityLabel={`Ver ${linea.nombre}`}
         disabled={!producto}
         onPress={() => producto && router.push({ pathname: '/cliente/producto/[productoId]', params: { productoId: producto.id } })}
-        style={[estilos.miniatura, { backgroundColor: producto ? categorias[producto.categoria].fondo : colores.cremaProfunda }]}>
-        {producto ? <IlustracionProducto producto={producto} alto={80} /> : <Icono nombre="bolsa" color={colores.textoSuave} />}
+        style={estilos.miniatura}>
+        {producto ? <IlustracionProducto producto={producto} alto={96} ancho={80} cubrir /> : <Icono nombre="bolsa" color={colores.textoSuave} />}
       </Pressable>
       <View style={estilos.lineaCuerpo}>
         <View style={estilos.lineaCabecera}>
@@ -58,7 +57,7 @@ function LineaCarritoVista({ linea, producto, ocupado, alCambiar }: {
             <Texto variante="pequeno" color={colores.textoSuave}>{formatearPrecio(linea.precioCentavos)} c/u</Texto>
             <View style={estilos.lineaPie}>
               <SelectorCantidad cantidad={linea.cantidad} nombre={linea.nombre} deshabilitado={ocupado} alCambiar={alCambiar} />
-              <Texto variante="titulo3">{formatearPrecio(linea.subtotalCentavos)}</Texto>
+              <Texto variante="cuerpoEnfasis" color={colores.morado}>{formatearPrecio(linea.subtotalCentavos)}</Texto>
             </View>
           </>
         ) : (
@@ -101,7 +100,7 @@ export function PantallaCarrito() {
           <View style={estilos.total}>
             <View>
               <Texto variante="pequeno" color={colores.textoSuave}>Total · {resumen.totalArticulos} {resumen.totalArticulos === 1 ? 'artículo' : 'artículos'}</Texto>
-              <Texto variante="titulo2">{formatearPrecio(resumen.totalCentavos)}</Texto>
+              <Texto variante="titulo2" color={colores.morado}>{formatearPrecio(resumen.totalCentavos)}</Texto>
             </View>
             <Boton
               etiqueta="Confirmar pedido"
@@ -164,7 +163,7 @@ export function PantallaCarrito() {
           <View style={estilos.separador} />
           <View style={estilos.filaResumen}>
             <Texto variante="cuerpoEnfasis">Total</Texto>
-            <Texto variante="titulo3">{formatearPrecio(resumen.totalCentavos)}</Texto>
+            <Texto variante="titulo3" color={colores.morado}>{formatearPrecio(resumen.totalCentavos)}</Texto>
           </View>
           <View style={estilos.nota}>
             <Icono nombre="info" tamano={16} color={colores.textoSuave} />
@@ -180,16 +179,16 @@ export function PantallaCarrito() {
 
 const estilos = StyleSheet.create({
   flex: { flex: 1 },
-  linea: { flexDirection: 'row', gap: espacios.md, padding: espacios.sm, borderRadius: radios.lg, backgroundColor: colores.blanco },
-  lineaNoDisponible: { borderWidth: 1, borderColor: colores.errorFondo, backgroundColor: '#FFFBFA' },
-  miniatura: { width: 88, height: 108, borderRadius: radios.md, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  linea: { flexDirection: 'row', gap: espacios.md, padding: espacios.sm, borderRadius: radios.lg, backgroundColor: colores.tarjeta, ...sombras.suave },
+  lineaNoDisponible: { borderWidth: 1, borderColor: colores.errorFondo, backgroundColor: '#FFF9FD' },
+  miniatura: { width: 80, height: 96, backgroundColor: colores.blanco, borderRadius: radios.md, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   lineaCuerpo: { flex: 1, gap: espacios.xxs, paddingVertical: espacios.xxs },
   lineaCabecera: { flexDirection: 'row', gap: espacios.xs, alignItems: 'flex-start' },
   lineaPie: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 'auto' },
   noDisponible: { flexDirection: 'row', alignItems: 'center', gap: espacios.xxs, marginTop: 'auto' },
-  resumen: { gap: espacios.sm, padding: espacios.lg, borderRadius: radios.lg, backgroundColor: colores.petalo },
+  resumen: { gap: espacios.sm, padding: espacios.lg, borderRadius: radios.lg, backgroundColor: colores.lavanda },
   filaResumen: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  separador: { height: StyleSheet.hairlineWidth, backgroundColor: colores.verdeProfundo, opacity: 0.25 },
+  separador: { height: StyleSheet.hairlineWidth, backgroundColor: colores.morado, opacity: 0.3 },
   nota: { flexDirection: 'row', gap: espacios.xs, alignItems: 'flex-start', marginTop: espacios.xxs },
   total: { flexDirection: 'row', alignItems: 'center', gap: espacios.md },
   vacio: { alignItems: 'center', gap: espacios.sm, paddingVertical: espacios.xl },

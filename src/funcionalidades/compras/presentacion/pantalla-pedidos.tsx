@@ -15,7 +15,6 @@ import { PantallaSeccion } from '@/compartido/presentacion/pantalla';
 import { Chip, EstadoError, EstadoVacio, Esqueleto } from '@/compartido/presentacion/superficies';
 import { Texto } from '@/compartido/presentacion/texto';
 import { useDependencias } from '@/composicion/proveedores';
-import { categorias } from '@/funcionalidades/catalogo/presentacion/apariencia-producto';
 import { IlustracionProducto } from '@/funcionalidades/catalogo/presentacion/ilustracion-producto';
 import type { Pedido } from '../aplicacion/repositorio-pedidos';
 import { useCarrito } from './carrito';
@@ -51,7 +50,7 @@ function TarjetaPedido({ pedido }: { pedido: Pedido }) {
               return (
                 <View
                   key={linea.productoId}
-                  style={[estilos.miniatura, { marginLeft: indice ? -14 : 0, backgroundColor: producto ? categorias[producto.categoria].fondo : colores.cremaProfunda }]}>
+                  style={[estilos.miniatura, { marginLeft: indice ? -14 : 0, backgroundColor: producto ? colores.blanco : colores.cremaProfunda }]}>
                   {producto ? <IlustracionProducto producto={producto} alto={44} /> : <Texto variante="pequeno">{linea.nombre.charAt(0)}</Texto>}
                 </View>
               );

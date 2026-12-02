@@ -4,6 +4,7 @@ import { type ReactNode, useCallback, useLayoutEffect, useRef, useState } from '
 import { BackHandler, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   FadeIn,
+  FadeInDown,
   type SharedValue,
   useAnimatedReaction,
   useAnimatedRef,
@@ -19,6 +20,7 @@ import { tipografias } from '@/compartido/diseno/tipografias';
 import { anchoMaximo, espacios, radios } from '@/compartido/diseno/tokens';
 import { AuraFloral } from '@/compartido/presentacion/aura-floral';
 import { Boton } from '@/compartido/presentacion/boton';
+import { Degradado } from '@/compartido/presentacion/degradado';
 import { clavesConsulta } from '@/compartido/presentacion/claves-consulta';
 import { hapticos } from '@/compartido/presentacion/hapticos';
 import { consumirPasoIntroduccion, guardarPasoIntroduccion } from '@/compartido/presentacion/paso-introduccion';
@@ -213,11 +215,15 @@ export function Introduccion() {
 
   return (
     <View style={estilos.pantalla}>
+      <Degradado colores={[colores.rosaPastel, colores.crema, colores.lavanda]} angulo={170} estilo={StyleSheet.absoluteFill} />
       <AuraFloral activo={enFoco} />
       <View style={[estilos.cabecera, { paddingTop: top + espacios.xs, height: top + espacios.xs + 56 }]}>
-        <Texto variante="titulo3" accessibilityRole="text" estilo={estilos.marca}>Bloomé</Texto>
+        <Animated.View entering={reducido ? FadeIn : FadeInDown.duration(520)} style={estilos.logo} accessible accessibilityRole="header" accessibilityLabel="Bloomé Skin">
+          <Texto variante="titulo2" accessible={false} estilo={estilos.marca}>Bloomé</Texto>
+          <Texto variante="etiqueta" accessible={false} color={colores.morado} estilo={estilos.marcaSub}>SKIN</Texto>
+        </Animated.View>
         {!ultima && (
-          <Animated.View entering={FadeIn}>
+          <Animated.View entering={FadeIn} style={estilos.login}>
             <Boton etiqueta="Login" variante="fantasma" compacto pista="Salta la introducción e inicia sesión" alPresionar={() => abrirFormulario('/acceso')} />
           </Animated.View>
         )}
@@ -288,11 +294,14 @@ const estilos = StyleSheet.create({
   cabecera: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     paddingHorizontal: espacios.xl,
     zIndex: 2,
   },
-  marca: { fontSize: 22, letterSpacing: 0.4 },
+  logo: { alignItems: 'center' },
+  login: { position: 'absolute', right: espacios.md, bottom: 4 },
+  marca: { fontSize: 26, lineHeight: 30, letterSpacing: 0.4 },
+  marcaSub: { fontSize: 10, letterSpacing: 6, marginTop: -2 },
   carrusel: { flex: 1 },
   pagina: { flexGrow: 0, flexShrink: 0, justifyContent: 'space-between', paddingTop: espacios.xs },
   textos: {
@@ -307,7 +316,7 @@ const estilos = StyleSheet.create({
   pie: { width: '100%', maxWidth: anchoMaximo, alignSelf: 'center', paddingHorizontal: espacios.xl, gap: espacios.md, paddingTop: espacios.sm },
   progreso: { flexDirection: 'row', gap: espacios.xs },
   segmento: { flex: 1, height: 4, borderRadius: radios.pildora, backgroundColor: colores.borde, overflow: 'hidden' },
-  relleno: { flex: 1, backgroundColor: colores.verdeProfundo, transformOrigin: 'left' },
+  relleno: { flex: 1, backgroundColor: colores.morado, transformOrigin: 'left' },
   acciones: { gap: espacios.xs },
   fila: { flexDirection: 'row', alignItems: 'center' },
   flex: { flex: 1 },

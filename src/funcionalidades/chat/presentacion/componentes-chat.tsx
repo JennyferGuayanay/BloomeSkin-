@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colores } from '@/compartido/diseno/colores';
 import { espacios, movimiento, radios, sombras } from '@/compartido/diseno/tokens';
 import { Boton, BotonIcono } from '@/compartido/presentacion/boton';
+import { Degradado } from '@/compartido/presentacion/degradado';
 import { clavesConsulta } from '@/compartido/presentacion/claves-consulta';
 import { Interruptor } from '@/compartido/presentacion/controles-formulario';
 import { formatearHora } from '@/compartido/presentacion/formatear-fecha';
@@ -17,7 +18,6 @@ import { Icono, type NombreIcono } from '@/compartido/presentacion/icono';
 import { Texto } from '@/compartido/presentacion/texto';
 import { useSesion } from '@/composicion/proveedores';
 import type { Producto } from '@/funcionalidades/catalogo/dominio/producto';
-import { categorias } from '@/funcionalidades/catalogo/presentacion/apariencia-producto';
 import { IlustracionProducto } from '@/funcionalidades/catalogo/presentacion/ilustracion-producto';
 import type { SimulacionChat } from '../aplicacion/simulacion-chat';
 import type { EstadoEntrega, MensajeVista } from './usar-conversacion';
@@ -40,8 +40,8 @@ export function Burbuja({ vista, nueva, resolverImagen, alVerImagen, alReintenta
   const reducido = useReducedMotion();
   const { mensaje, propio, estado } = vista;
   const { contenido } = mensaje;
-  const fondo = propio ? colores.verdeProfundo : colores.blanco;
-  const tinta = propio ? colores.crema : colores.verdeProfundo;
+  const fondo = propio ? colores.morado : colores.rosaPastel;
+  const tinta = propio ? colores.blanco : colores.verdeProfundo;
   const { sesion } = useSesion();
   const referencia = contenido.tipo === 'imagen' ? contenido.referencia : '';
   const firma = useQuery({
@@ -72,8 +72,9 @@ export function Burbuja({ vista, nueva, resolverImagen, alVerImagen, alReintenta
           propio ? estilos.colaPropia : estilos.colaAjena,
           contenido.tipo === 'imagen' && estilos.burbujaImagen,
           estado === 'error' && estilos.burbujaError,
-          !propio && !soloEmoji && sombras.suave,
+          propio && estilos.recorte,
         ]}>
+        {propio && !soloEmoji && contenido.tipo === 'texto' && <Degradado angulo={135} estilo={StyleSheet.absoluteFill} />}
         {contenido.tipo === 'texto' ? (
           <Texto variante="cuerpo" color={soloEmoji ? colores.verdeProfundo : tinta} estilo={soloEmoji && estilos.emoji} selectable>
             {contenido.texto}
@@ -99,7 +100,7 @@ export function Burbuja({ vista, nueva, resolverImagen, alVerImagen, alReintenta
             <Icono
               nombre={icono}
               tamano={14}
-              color={estado === 'error' ? colores.error : estado === 'leido' ? (fondoClaro ? colores.rosaProfundo : colores.melocoton) : fondoClaro ? colores.textoSuave : colores.salviaClara}
+              color={estado === 'error' ? colores.error : estado === 'leido' ? (fondoClaro ? colores.morado : colores.blanco) : fondoClaro ? colores.textoSuave : colores.salviaClara}
             />
           )}
         </View>
@@ -172,7 +173,6 @@ export function TarjetaProductoChat({ producto, esCliente }: { producto: Product
       </View>
     );
   }
-  const categoria = categorias[producto.categoria];
   return (
     <Pressable
       accessibilityRole="link"
@@ -182,13 +182,13 @@ export function TarjetaProductoChat({ producto, esCliente }: { producto: Product
         ? { pathname: '/cliente/producto/[productoId]', params: { productoId: producto.id } }
         : { pathname: '/vendedor/producto/[productoId]', params: { productoId: producto.id } })}
       style={estilos.producto}>
-      <View style={[estilos.productoFoto, { backgroundColor: categoria.fondo }]}>
-        <IlustracionProducto producto={producto} alto={52} />
+      <View style={estilos.productoFoto}>
+        <IlustracionProducto producto={producto} alto={64} ancho={56} cubrir />
       </View>
       <View style={estilos.flex}>
         <Texto variante="pequeno" color={colores.textoSuave} numberOfLines={1}>{producto.marca}</Texto>
         <Texto variante="cuerpoEnfasis" numberOfLines={1}>{producto.nombre}</Texto>
-        <Texto variante="secundario">{formatearPrecio(producto.precioCentavos)}{producto.activo ? '' : ' · no publicado'}</Texto>
+        <Texto variante="secundario" color={colores.morado}>{formatearPrecio(producto.precioCentavos)}{producto.activo ? '' : ' · no publicado'}</Texto>
       </View>
       <Icono nombre="adelante" tamano={18} color={colores.textoSuave} />
     </Pressable>
@@ -308,6 +308,7 @@ const estilos = StyleSheet.create({
   burbuja: { borderRadius: radios.md, paddingHorizontal: espacios.md, paddingTop: espacios.xs + 2, paddingBottom: espacios.xs },
   colaPropia: { borderBottomRightRadius: 6 },
   colaAjena: { borderBottomLeftRadius: 6 },
+  recorte: { overflow: 'hidden' },
   burbujaImagen: { padding: 4, backgroundColor: colores.blanco },
   burbujaError: { opacity: 0.75 },
   emoji: { fontSize: 40, lineHeight: 48 },
@@ -319,7 +320,7 @@ const estilos = StyleSheet.create({
     paddingHorizontal: espacios.xs,
     paddingVertical: 2,
     borderRadius: radios.pildora,
-    backgroundColor: 'rgba(34,52,43,0.7)',
+    backgroundColor: 'rgba(41,19,51,0.7)',
   },
   meta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4, marginTop: 2 },
   metaImagen: { paddingHorizontal: espacios.xs, paddingBottom: 2 },
@@ -336,8 +337,8 @@ const estilos = StyleSheet.create({
     backgroundColor: colores.error,
   },
   subrayado: { textDecorationLine: 'underline' },
-  escribiendo: { flexDirection: 'row', gap: 5, paddingVertical: espacios.md, backgroundColor: colores.blanco },
-  punto: { width: 7, height: 7, borderRadius: 4, backgroundColor: colores.verdeProfundo, opacity: 0.5 },
+  escribiendo: { flexDirection: 'row', gap: 5, paddingVertical: espacios.md, backgroundColor: colores.rosaPastel },
+  punto: { width: 7, height: 7, borderRadius: 4, backgroundColor: colores.morado, opacity: 0.6 },
   conexion: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -356,14 +357,14 @@ const estilos = StyleSheet.create({
     padding: espacios.xs,
     paddingRight: espacios.md,
     borderRadius: radios.lg,
-    backgroundColor: colores.blanco,
+    backgroundColor: colores.tarjeta,
     borderWidth: 1,
     borderColor: colores.borde,
   },
-  productoFoto: { width: 56, height: 64, borderRadius: radios.sm, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' },
+  productoFoto: { width: 56, height: 64, borderRadius: radios.sm, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: colores.blanco },
   visor: { flex: 1, backgroundColor: colores.verdeNoche },
   visorCerrar: { position: 'absolute', right: espacios.lg },
-  fondoHoja: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(34,52,43,0.42)' },
+  fondoHoja: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(41,19,51,0.42)' },
   hoja: {
     backgroundColor: colores.crema,
     borderTopLeftRadius: radios.xl,
@@ -374,6 +375,6 @@ const estilos = StyleSheet.create({
   },
   asa: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: colores.borde },
   previa: { width: '100%', aspectRatio: 1, borderRadius: radios.lg, backgroundColor: colores.cremaProfunda },
-  insignia: { paddingHorizontal: espacios.xs, paddingVertical: 4, borderRadius: radios.pildora, backgroundColor: colores.melocoton },
+  insignia: { paddingHorizontal: espacios.xs, paddingVertical: 4, borderRadius: radios.pildora, backgroundColor: colores.lavanda },
   opcion: { flexDirection: 'row', alignItems: 'center', gap: espacios.md },
 });

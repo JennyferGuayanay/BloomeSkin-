@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { Image } from 'expo-image';
 import { router, useIsFocused } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
@@ -7,10 +8,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colores } from '@/compartido/diseno/colores';
 import { tipografias } from '@/compartido/diseno/tipografias';
-import { anchoMaximo, espacios, movimiento, objetivoTactil, radios } from '@/compartido/diseno/tokens';
-import { AuraFloral } from '@/compartido/presentacion/aura-floral';
+import { anchoMaximo, espacios, movimiento, objetivoTactil, radios, sombras } from '@/compartido/diseno/tokens';
 import { Avatar } from '@/compartido/presentacion/avatar';
 import { Boton, BotonIcono } from '@/compartido/presentacion/boton';
+import { Degradado } from '@/compartido/presentacion/degradado';
 import { clavesConsulta } from '@/compartido/presentacion/claves-consulta';
 import { Destello, Flotante, Sticker } from '@/compartido/presentacion/decoracion';
 import { hapticos } from '@/compartido/presentacion/hapticos';
@@ -23,7 +24,7 @@ import { useDependencias } from '@/composicion/proveedores';
 import { usePerfil } from '@/funcionalidades/perfil/presentacion/usar-perfil';
 import { useCarrito } from '@/funcionalidades/compras/presentacion/carrito';
 import type { Producto } from '../dominio/producto';
-import { categorias, ordenCategorias } from './apariencia-producto';
+import { categorias, imagenesInicio, ordenCategorias } from './apariencia-producto';
 import { IlustracionProducto } from './ilustracion-producto';
 import { TarjetaProducto } from './tarjeta-producto';
 
@@ -36,7 +37,7 @@ function ChipCategoria({ etiqueta, icono, activo, alPresionar }: {
   alPresionar: () => void;
 }) {
   const presion = useEscalaPresion(0.95);
-  const color = activo ? colores.crema : colores.verdeProfundo;
+  const color = activo ? colores.blanco : colores.verdeProfundo;
   return (
     <Animated.View style={presion.estilo}>
       <Pressable
@@ -51,8 +52,8 @@ function ChipCategoria({ etiqueta, icono, activo, alPresionar }: {
           style={[
             estilos.chip,
             {
-              backgroundColor: activo ? colores.verdeProfundo : colores.blanco,
-              borderColor: activo ? colores.verdeProfundo : colores.borde,
+              backgroundColor: activo ? colores.morado : colores.tarjeta,
+              borderColor: activo ? colores.morado : colores.borde,
               transitionProperty: ['backgroundColor', 'borderColor'],
               transitionDuration: movimiento.cambioEstado,
               transitionTimingFunction: movimiento.salidaCss,
@@ -154,8 +155,8 @@ export function InicioCliente() {
             onChangeText={cambiarBusqueda}
             returnKeyType="search"
             style={estilos.entradaBusqueda}
-            cursorColor={colores.verdeProfundo}
-            selectionColor={colores.verdeProfundo}
+            cursorColor={colores.morado}
+            selectionColor={colores.morado}
           />
           {busqueda !== '' && (
             <Pressable accessibilityRole="button" accessibilityLabel="Borrar búsqueda" hitSlop={8} onPress={() => cambiarBusqueda('')} style={estilos.borrar}>
@@ -166,26 +167,17 @@ export function InicioCliente() {
 
         {/* Banner editorial */}
         <Animated.View entering={entrada(2)} style={estilos.banner}>
-          <AuraFloral
-            activo={enFoco}
-            desenfoque={36}
-            opacidad={0.55}
-            manchas={[
-              { color: colores.salvia, x: 0.15, y: 0.1, radio: 0.5, fase: 0 },
-              { color: colores.petaloIntenso, x: 0.95, y: 0.95, radio: 0.55, fase: 2.4 },
-              { color: colores.melocoton, x: 0.75, y: 0.15, radio: 0.32, fase: 4.4 },
-            ]}
-          />
+          <Degradado colores={[colores.rosaPastel, colores.lavanda]} angulo={135} estilo={StyleSheet.absoluteFill} />
+          <Image source={imagenesInicio.agua} contentFit="cover" style={estilos.bannerAgua} accessible={false} />
           <View style={estilos.bannerTexto}>
-            <Texto variante="etiqueta" color={colores.salvia}>Edición de temporada</Texto>
-            <Texto variante="titulo1" color={colores.crema} estilo={estilos.bannerTitulo}>
+            <Texto variante="etiqueta" color={colores.morado}>Edición de temporada</Texto>
+            <Texto variante="titulo1" estilo={estilos.bannerTitulo}>
               Glass skin,{'\n'}
-              <Texto variante="titulo1" color={colores.melocoton} estilo={{ fontFamily: tipografias.tituloItalica }}>sin prisa.</Texto>
+              <Texto variante="titulo1" color={colores.morado} estilo={{ fontFamily: tipografias.tituloItalica }}>sin prisa.</Texto>
             </Texto>
-            <Texto variante="secundario" color={colores.salviaClara}>Rituales de hidratación por capas para el frío.</Texto>
+            <Texto variante="secundario" color={colores.textoSuave}>Rituales de hidratación por capas para el frío.</Texto>
             <Boton
               etiqueta="Descubre tu rutina"
-              variante="suave"
               compacto
               iconoFinal="adelante"
               alPresionar={() => router.push('/cliente/cuestionario')}
@@ -194,11 +186,13 @@ export function InicioCliente() {
           </View>
           {destacado && (
             <View style={estilos.bannerProducto} pointerEvents="none">
-              <Flotante amplitud={6} giro={8} activo={enFoco}>
-                <IlustracionProducto producto={destacado} alto={150} />
+              <Flotante amplitud={6} giro={6} activo={enFoco}>
+                <View style={[estilos.bannerFoto, sombras.suave]}>
+                  <IlustracionProducto producto={destacado} alto={150} ancho={112} cubrir />
+                </View>
               </Flotante>
-              <Sticker texto="K-beauty" tono="melocoton" giro={-12} estilo={estilos.bannerSticker} />
-              <Destello tamano={16} color={colores.melocoton} estilo={estilos.bannerDestello} />
+              <Sticker texto="K-beauty" tono="petalo" giro={-12} estilo={estilos.bannerSticker} />
+              <Destello tamano={16} color={colores.moradoClaro} estilo={estilos.bannerDestello} />
             </View>
           )}
         </Animated.View>
@@ -216,7 +210,7 @@ export function InicioCliente() {
             titulo="Habla con una asesora"
             detalle="Chat de producto"
             icono="chat"
-            fondo={colores.salviaClara}
+            fondo={colores.lavanda}
             alPresionar={() => router.push('/chat')}
           />
         </Animated.View>
@@ -258,7 +252,7 @@ export function InicioCliente() {
           <View style={estilos.rejilla}>
             {[0, 1, 2, 3].map((indice) => (
               <View key={indice} style={{ width: anchoTarjeta, gap: espacios.sm }}>
-                <Esqueleto alto={anchoTarjeta * 1.08} radio={radios.lg} />
+                <Esqueleto alto={anchoTarjeta * 1.12} radio={radios.lg} />
                 <Esqueleto alto={12} ancho="50%" />
                 <Esqueleto alto={16} ancho="85%" />
               </View>
@@ -316,7 +310,7 @@ const estilos = StyleSheet.create({
   busqueda: {
     minHeight: 52,
     borderRadius: radios.pildora,
-    backgroundColor: colores.blanco,
+    backgroundColor: colores.tarjeta,
     borderWidth: 1,
     borderColor: colores.borde,
     flexDirection: 'row',
@@ -329,14 +323,16 @@ const estilos = StyleSheet.create({
   banner: {
     minHeight: 236,
     borderRadius: radios.xl,
-    backgroundColor: colores.verdeProfundo,
+    backgroundColor: colores.lavanda,
     overflow: 'hidden',
     flexDirection: 'row',
   },
   bannerTexto: { flex: 1, padding: espacios.xl, paddingRight: 0, gap: espacios.xs, justifyContent: 'center', zIndex: 1 },
   bannerTitulo: { marginTop: espacios.xxs },
   bannerBoton: { alignSelf: 'flex-start', marginTop: espacios.sm },
-  bannerProducto: { width: 128, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: espacios.lg },
+  bannerAgua: { position: 'absolute', right: -40, top: 0, bottom: 0, width: '62%', opacity: 0.35 },
+  bannerFoto: { borderRadius: radios.md, overflow: 'hidden', backgroundColor: colores.blanco, borderWidth: 3, borderColor: colores.blanco },
+  bannerProducto: { width: 132, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: espacios.lg },
   bannerSticker: { position: 'absolute', top: espacios.xl, right: espacios.sm },
   bannerDestello: { position: 'absolute', top: 78, left: 6 },
   accesos: { flexDirection: 'row', gap: espacios.md },

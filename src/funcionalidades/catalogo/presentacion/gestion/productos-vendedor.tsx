@@ -36,7 +36,7 @@ function FilaProducto({ producto, alCambiarPublicacion }: { producto: Producto; 
         onPressIn={presion.alPresionar}
         onPressOut={presion.alSoltar}
         style={estilos.filaToque}>
-        <View style={[estilos.miniatura, { backgroundColor: categoria.fondo }]}>
+        <View style={[estilos.miniatura, { backgroundColor: colores.blanco }]}>
           <IlustracionProducto producto={producto} alto={64} />
         </View>
         <View style={estilos.flex}>
@@ -44,7 +44,7 @@ function FilaProducto({ producto, alCambiarPublicacion }: { producto: Producto; 
           <Texto variante="pequeno" color={colores.textoSuave} numberOfLines={1}>{producto.marca}</Texto>
           <View style={estilos.filaDatos}>
             <Texto variante="cuerpoEnfasis">{formatearPrecio(producto.precioCentavos)}</Texto>
-            <Chip etiqueta={categoria.etiqueta} icono={categoria.icono} fondo={categoria.fondo} />
+            <Chip etiqueta={categoria.etiqueta} icono={categoria.icono} fondo={colores.lavanda} color={colores.morado} />
           </View>
         </View>
       </Pressable>
@@ -88,7 +88,7 @@ export function ProductosVendedor() {
       titulo="Productos"
       sinVolver
       inferior={altoNavegacion}
-      derecha={<BotonIcono icono="mas" etiqueta="Nuevo producto" fondo={colores.verdeProfundo} color={colores.crema}
+      derecha={<BotonIcono icono="mas" etiqueta="Nuevo producto" fondo={colores.morado} color={colores.blanco}
         alPresionar={() => router.push('/vendedor/producto/nuevo')} />}>
       {productos.data && (
         <Animated.View entering={entrada(0)} style={estilos.resumen}>
@@ -108,8 +108,8 @@ export function ProductosVendedor() {
           value={busqueda}
           onChangeText={cambiarBusqueda}
           style={estilos.entrada}
-          cursorColor={colores.verdeProfundo}
-          selectionColor={colores.verdeProfundo}
+          cursorColor={colores.morado}
+          selectionColor={colores.morado}
           returnKeyType="search"
         />
         {busqueda !== '' && (

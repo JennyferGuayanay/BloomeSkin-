@@ -28,13 +28,14 @@ function Etiqueta({ producto, paleta, alto, ancho }: { producto: Producto; palet
   );
 }
 
-export function IlustracionProducto({ producto, alto, decorativa = false }: {
-  producto: Producto; alto: number; decorativa?: boolean;
+export function IlustracionProducto({ producto, alto, ancho, cubrir = false, decorativa = false }: {
+  producto: Producto; alto: number; ancho?: number; cubrir?: boolean; decorativa?: boolean;
 }) {
   const foto = producto.fotoUri ?? fotografias[producto.id];
   if (foto) {
-    return <Image source={foto} contentFit="contain" cachePolicy="memory-disk" recyclingKey={producto.id}
-      style={{ width: alto * 0.9, height: alto }} accessibilityIgnoresInvertColors />;
+    return <Image source={foto} contentFit={cubrir ? 'cover' : 'contain'} cachePolicy="memory-disk" recyclingKey={producto.id}
+      transition={180} accessibilityLabel={`Fotografía de ${producto.nombre}`}
+      style={{ width: ancho ?? alto * 0.9, height: alto }} accessibilityIgnoresInvertColors />;
   }
   if (!decorativa) {
     return (
